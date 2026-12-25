@@ -786,6 +786,58 @@ body.modal-open{overflow:hidden}
 .data-actions .btn{justify-content:flex-start}
 .modal-danger-zone{margin-top:14px;padding-top:13px;border-top:1px dashed #e1d7c6}
 
+/* ===== Account & cloud sync ===== */
+.account-chip{
+  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,253,248,.78);color:var(--ink-2);font-size:12.5px;font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;max-width:178px;
+}
+.account-chip:hover{background:#fff;border-color:#cbbfa9;color:var(--ink)}
+.account-chip.logged{background:#f2f7f3;border-color:#b9d4c5;color:var(--pine)}
+.account-chip svg{width:16px;height:16px;flex:none;opacity:.85}
+.account-chip .ac-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:95px}
+.sync-dot{width:7px;height:7px;border-radius:50%;flex:none;background:#b9b3a6}
+.sync-dot.ok{background:#2f8a62;box-shadow:0 0 0 3px rgba(47,138,98,.12)}
+.sync-dot.syncing{background:#c39a52;box-shadow:0 0 0 3px rgba(195,154,82,.15);animation:syncPulse 1.1s ease-in-out infinite}
+.sync-dot.error{background:#c26a55;box-shadow:0 0 0 3px rgba(194,106,85,.15)}
+.sync-dot.off{background:#a9a295}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.save-dot.off{background:rgba(245,237,220,.42);box-shadow:none}
+.save-dot.syncing{background:#d8bb85;box-shadow:0 0 0 3px rgba(216,187,133,.14);animation:syncPulse 1.1s ease-in-out infinite}
+.save-dot.error{background:#e08a75;box-shadow:0 0 0 3px rgba(224,138,117,.14)}
+.save-indicator span:last-child{line-height:1.45}
+.account-manage-btn{color:rgba(245,237,220,.86);background:rgba(255,255,255,.055);min-height:34px}
+.account-manage-btn:hover{background:rgba(255,255,255,.1);color:#fff8ea}
+.account-manage-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-notice{display:flex;align-items:flex-start;gap:7px;padding:10px 12px;border-radius:11px;background:#fbf1e3;border:1px solid #ecd7b8;color:#8a5d2f;font-size:12px;line-height:1.6;margin-bottom:14px}
+.auth-notice svg{width:15px;height:15px;flex:none;margin-top:2px}
+.auth-tabs{display:flex;gap:4px;padding:4px;background:#eee5d5;border-radius:12px;margin-bottom:15px}
+.auth-tab{flex:1;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);text-align:center;transition:all .15s}
+.auth-tab.on{background:#fffdf8;color:var(--ink);box-shadow:0 2px 7px rgba(40,45,35,.08)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-field{display:flex;flex-direction:column;gap:6px}
+.auth-field label{font-size:12px;font-weight:700;color:#6f6658}
+.auth-field input{width:100%;height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line-strong);background:#fffdf9;color:var(--ink);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.auth-field input:focus{border-color:#78a494;box-shadow:0 0 0 3px rgba(120,164,148,.18)}
+.auth-hint{font-size:11.5px;color:var(--faint);line-height:1.6}
+.auth-msg{padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.6;background:#fcf0ec;border:1px solid #f0cec5;color:#9a3f30}
+.auth-msg.ok{background:#edf7f1;border-color:#c8e4d4;color:#267955}
+.auth-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:15px;padding-top:12px;border-top:1px dashed #e1d7c6;font-size:11.5px;color:var(--faint);line-height:1.6}
+.auth-foot span{display:flex;align-items:flex-start;gap:6px}
+.auth-foot svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--gold)}
+.account-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fbf7ef;margin-bottom:14px}
+.account-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:#fff9ec;font-family:var(--serif);font-weight:700;font-size:18px;flex:none}
+.account-main{min-width:0;display:flex;flex-direction:column;gap:3px}
+.account-main b{font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-status{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.account-status.ok{color:#267955}
+.account-status.error{color:#a14a38}
+.account-actions{display:flex;flex-direction:column;gap:8px}
+.account-actions .btn{justify-content:center}
+.account-actions .btn svg{width:16px;height:16px}
+.account-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed #e1d7c6}
+.account-foot .link-btn{font-size:12px}
+
 .toast-root{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:220;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
 .toast{
   padding:10px 15px;border-radius:12px;background:#1d3a32;color:#fffdf6;font-size:12.5px;line-height:1.55;text-align:center;
@@ -851,6 +903,8 @@ label.btn{display:inline-flex}
   .view{padding:18px 17px 64px}
   .top-stat{display:none}
   .top-title{font-size:17px}
+  .account-chip{height:34px;padding:0 9px;max-width:132px}
+  .account-chip .ac-label{max-width:68px}
   .chapter-grid{grid-template-columns:minmax(0,1fr)}
   .breakdown-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -923,6 +977,10 @@ label.btn{display:inline-flex}
   .topbar{padding:9px 13px}
   .top-eyebrow{display:none}
   .top-title{font-size:17px}
+  .top-right{gap:6px}
+  .account-chip{max-width:98px;padding:0 8px;gap:5px}
+  .account-chip .ac-label{max-width:46px}
+  .account-chip svg{width:15px;height:15px}
   .top-ai span{display:none}
   .top-ai{width:36px;padding:0}
   .view{padding:15px 12px 70px}
@@ -1082,7 +1140,11 @@ const ICONS = {
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.8 2.8L16.2 9"/>',
   xCircle:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
-  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 9.2 4.5 4.5 0 0 0 7 18z"/>',
+  sync:'<path d="M20 12a8 8 0 0 0-14-5"/><path d="M4 4v4h4"/><path d="M4 12a8 8 0 0 0 14 5"/><path d="M20 20v-4h-4"/>',
+  logout:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'
 };
 function ic(name, cls){
   const body = ICONS[name] || ICONS.info;
@@ -1094,7 +1156,16 @@ function ic(name, cls){
    ============================================================ */
 const STORE_KEY = 'shanghan_quiz_v1';
 function blankStore(){
-  return { stats:{}, wrong:{}, daily:{}, exams:[], activePractice:null, activeExam:null };
+  return { stats:{}, wrong:{}, daily:{}, exams:[], activePractice:null, activeExam:null, removed:{ practice:0, exam:0 } };
+}
+function touchRemoved(kind){
+  if (!store.removed || typeof store.removed !== 'object') store.removed = { practice:0, exam:0 };
+  store.removed[kind] = Date.now();
+}
+function normalizeRemoved(x){
+  x = x && typeof x === 'object' ? x : {};
+  const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  return { practice: num(x.practice), exam: num(x.exam) };
 }
 function loadStore(){
   try {
@@ -1115,8 +1186,619 @@ let saveTimer = null;
 function save(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  scheduleCloudSync(900);
 }
-function saveSoon(){ if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} saveTimer = null; }, 240); }
+function saveSoon(){
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+    saveTimer = null;
+    scheduleCloudSync(1100);
+  }, 240);
+}
+
+/* ============================================================
+   Cloud account & sync (Supabase)
+   ============================================================ */
+const CLOUD = {
+  url: 'https://uffwwexavqfqeofopnzt.supabase.co',
+  key: 'sb_publishable_hqqMtV50nJMvRumrySWBWA_FN5O2GhR',
+  table: 'quiz_progress'
+};
+const AUTH_KEY = 'shanghan_quiz_auth_v1';
+const OWNER_KEY = 'shanghan_quiz_owner_v1';
+const CLOUD_META_KEY = 'shanghan_quiz_cloud_meta_v1';
+
+function loadAuth(){
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return null;
+    const a = JSON.parse(raw);
+    if (!a || !a.access_token || !a.refresh_token || !a.user || !a.user.id) return null;
+    return a;
+  } catch (e) { return null; }
+}
+let auth = loadAuth();
+let sync = { status: auth ? 'idle' : 'off', lastSyncAt: 0, error: '', notice: '', queued: null, running: null, timer: null, pollTimer: null, authMode: 'login', authBusy: false };
+let cloudBooted = false;
+let cloudListenersBound = false;
+const cloud = { ...CLOUD };
+
+function storeAuth(a){
+  auth = a || null;
+  try {
+    if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a));
+    else localStorage.removeItem(AUTH_KEY);
+  } catch (e) {}
+}
+function loadCloudMeta(){
+  try { return JSON.parse(localStorage.getItem(CLOUD_META_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function saveCloudMeta(meta){
+  try { localStorage.setItem(CLOUD_META_KEY, JSON.stringify(meta || {})); } catch (e) {}
+}
+function cloneData(x){ try { return JSON.parse(JSON.stringify(x)); } catch (e) { return x; } }
+function stableStringify(v){
+  if (v === undefined) return 'undefined';
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+}
+function sameData(a, b){ return stableStringify(a) === stableStringify(b); }
+function normalizeStore(data){
+  const src = data && typeof data === 'object' ? data : {};
+  const stats = (src.stats && typeof src.stats === 'object' && !Array.isArray(src.stats)) ? src.stats : {};
+  const wrong = (src.wrong && typeof src.wrong === 'object' && !Array.isArray(src.wrong)) ? src.wrong : {};
+  const daily = (src.daily && typeof src.daily === 'object' && !Array.isArray(src.daily)) ? src.daily : {};
+  let exams = Array.isArray(src.exams) ? src.exams.filter(e => e && e.id && Array.isArray(e.items)) : [];
+  exams = exams.sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 10);
+  const validSession = x => !!(x && Array.isArray(x.qids) && x.qids.length && x.qids.every(id => QMAP[id]));
+  return {
+    stats, wrong, daily, exams,
+    activePractice: validSession(src.activePractice) ? src.activePractice : null,
+    activeExam: validSession(src.activeExam) ? src.activeExam : null,
+    removed: normalizeRemoved(src.removed)
+  };
+}
+function persistLocalOnly(s){
+  store = s;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function pickNewer(a, b){
+  if (!a) return b ? cloneData(b) : null;
+  if (!b) return cloneData(a);
+  const ta = a.lastAt || 0, tb = b.lastAt || 0;
+  if (tb > ta) return cloneData(b);
+  if (ta > tb) return cloneData(a);
+  const sa = stableStringify(a), sb = stableStringify(b);
+  return cloneData(sa >= sb ? a : b);
+}
+function mergeStats(a, b){
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  keys.forEach(id => {
+    if (!QMAP[id]) return;
+    const x = (a || {})[id], y = (b || {})[id];
+    if (!x && !y) return;
+    if (!x) { out[id] = cloneData(y); return; }
+    if (!y) { out[id] = cloneData(x); return; }
+    const tx = x.lastAt || 0, ty = y.lastAt || 0;
+    if (ty > tx) { out[id] = cloneData(y); return; }
+    if (tx > ty) { out[id] = cloneData(x); return; }
+    const score = z => (z.attempts || 0) * 1000000 + (z.correct || 0) * 1000 + (z.wrong || 0);
+    const sx = score(x), sy = score(y);
+    if (sy > sx) out[id] = cloneData(y);
+    else if (sx > sy) out[id] = cloneData(x);
+    else out[id] = cloneData(stableStringify(x) >= stableStringify(y) ? x : y);
+  });
+  return out;
+}
+function mergeWrong(a, b){
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  keys.forEach(id => {
+    if (!QMAP[id]) return;
+    out[id] = pickNewer((a || {})[id], (b || {})[id]);
+  });
+  return out;
+}
+function mergeDaily(a, b){
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  keys.forEach(k => {
+    const x = (a || {})[k], y = (b || {})[k];
+    if (!x || !y) { if (x || y) out[k] = cloneData(x || y); return; }
+    const tx = x.at || 0, ty = y.at || 0;
+    if (ty > tx) out[k] = cloneData(y);
+    else if (tx > ty) out[k] = cloneData(x);
+    else out[k] = cloneData((y.attempts || 0) > (x.attempts || 0) ? y : x);
+  });
+  return out;
+}
+function examStamp(ex){
+  if (!ex) return 0;
+  const u = Number(ex.updatedAt) || 0, d = Number(ex.date) || 0;
+  return Math.max(u, d);
+}
+function mergeExams(a, b){
+  const map = new Map();
+  (a || []).forEach(ex => {
+    if (!ex || !ex.id) return;
+    const prev = map.get(ex.id);
+    if (!prev || examStamp(ex) > examStamp(prev)) map.set(ex.id, cloneData(ex));
+  });
+  (b || []).forEach(ex => {
+    if (!ex || !ex.id) return;
+    const prev = map.get(ex.id);
+    // 时间戳相同时优先保留本地记录
+    if (!prev || examStamp(ex) >= examStamp(prev)) map.set(ex.id, cloneData(ex));
+  });
+  return [...map.values()].sort((x, y) => (y.date || 0) - (x.date || 0)).slice(0, 10);
+}
+function sessionStamp(s){
+  if (!s) return 0;
+  if (s.startedAt) return s.startedAt;
+  const m = String(s.id || '').match(/(\d{10,})/);
+  return m ? Number(m[1]) : 0;
+}
+function sessionScore(s){
+  if (!s) return -1;
+  const ans = s.answers ? Object.keys(s.answers).length : 0;
+  const flags = s.flags ? Object.keys(s.flags).length : 0;
+  return ans * 1000 + flags * 10 + (s.idx || 0);
+}
+function mergeSession(a, b){
+  if (!a) return b ? cloneData(b) : null;
+  if (!b) return cloneData(a);
+  if (a.id !== b.id) {
+    const sa = sessionStamp(a), sb = sessionStamp(b);
+    if (sb > sa) return cloneData(b);
+    if (sa > sb) return cloneData(a);
+    const qa = sessionScore(a), qb = sessionScore(b);
+    if (qb > qa) return cloneData(b);
+    if (qa > qb) return cloneData(a);
+    return cloneData(stableStringify(a) >= stableStringify(b) ? a : b);
+  }
+  // 同一场练习/考试：按题目合并作答和草稿，避免一边设备的进度把另一边的作答或勾选覆盖掉
+  const out = Object.assign({}, cloneData(a), cloneData(b));
+  const ansA = (a.answers && typeof a.answers === 'object') ? a.answers : {};
+  const ansB = (b.answers && typeof b.answers === 'object') ? b.answers : {};
+  const ans = {};
+  Object.keys(ansA).concat(Object.keys(ansB)).forEach(id => {
+    if (Object.prototype.hasOwnProperty.call(ans, id)) return;
+    const x = ansA[id], y = ansB[id];
+    if (!x) { ans[id] = cloneData(y); return; }
+    if (!y) { ans[id] = cloneData(x); return; }
+    if (typeof x === 'object' && typeof y === 'object') {
+      const xSelf = typeof x.self === 'boolean', ySelf = typeof y.self === 'boolean';
+      if (xSelf && !ySelf) { ans[id] = cloneData(x); return; }
+      if (ySelf && !xSelf) { ans[id] = cloneData(y); return; }
+      const xRev = x.revealed === true, yRev = y.revealed === true;
+      if (xRev && !yRev) { ans[id] = cloneData(x); return; }
+      if (yRev && !xRev) { ans[id] = cloneData(y); return; }
+    }
+    ans[id] = cloneData(y);
+  });
+  out.answers = ans;
+  const pendA = (a.pending && typeof a.pending === 'object') ? a.pending : {};
+  const pendB = (b.pending && typeof b.pending === 'object') ? b.pending : {};
+  const pend = {};
+  Object.keys(pendA).concat(Object.keys(pendB)).forEach(id => {
+    if (ans[id] || Object.prototype.hasOwnProperty.call(pend, id)) return;
+    if (Object.prototype.hasOwnProperty.call(pendB, id)) pend[id] = cloneData(pendB[id]);
+    else if (Object.prototype.hasOwnProperty.call(pendA, id)) pend[id] = cloneData(pendA[id]);
+  });
+  out.pending = pend;
+  const flA = (a.flags && typeof a.flags === 'object') ? a.flags : {};
+  const flB = (b.flags && typeof b.flags === 'object') ? b.flags : {};
+  const flags = {};
+  Object.keys(flA).concat(Object.keys(flB)).forEach(id => {
+    if (Object.prototype.hasOwnProperty.call(flags, id)) return;
+    if (flB[id] !== undefined) flags[id] = cloneData(flB[id]);
+    else if (flA[id] !== undefined) flags[id] = cloneData(flA[id]);
+  });
+  out.flags = flags;
+  const qids = Array.isArray(b.qids) ? b.qids : (Array.isArray(a.qids) ? a.qids : []);
+  const idxB = Number.isFinite(b.idx) ? b.idx : 0;
+  const idxA = Number.isFinite(a.idx) ? a.idx : 0;
+  out.idx = Math.max(0, Math.min(Math.max(0, qids.length - 1), b.idx !== undefined ? idxB : idxA));
+  out.finished = !!(a.finished || b.finished);
+  out.finishedAt = out.finished ? (b.finishedAt || a.finishedAt || Date.now()) : null;
+  return out;
+}
+function mergeStores(cloudData, localData){
+  const a = normalizeStore(cloudData);
+  const b = normalizeStore(localData);
+  const removed = {
+    practice: Math.max(a.removed.practice, b.removed.practice),
+    exam: Math.max(a.removed.exam, b.removed.exam)
+  };
+  let activePractice = mergeSession(a.activePractice, b.activePractice);
+  if (activePractice && removed.practice && sessionStamp(activePractice) <= removed.practice) activePractice = null;
+  let activeExam = mergeSession(a.activeExam, b.activeExam);
+  if (activeExam && removed.exam && sessionStamp(activeExam) <= removed.exam) activeExam = null;
+  return {
+    stats: mergeStats(a.stats, b.stats),
+    wrong: mergeWrong(a.wrong, b.wrong),
+    daily: mergeDaily(a.daily, b.daily),
+    exams: mergeExams(a.exams, b.exams),
+    activePractice,
+    activeExam,
+    removed
+  };
+}
+function friendlyCloudError(e){
+  const code = String(e && (e.code || '')).toLowerCase();
+  const msg = String((e && e.message) || '').toLowerCase();
+  const all = code + ' ' + msg;
+  if (/invalid login credentials|invalid_credentials/.test(all)) return '邮箱或密码不正确';
+  if (/user already registered|already been registered|user_already_exists/.test(all)) return '这个邮箱已经注册过了，请直接登录';
+  if (/password should be at least|weak_password|password.*6/.test(all)) return '密码至少需要 6 位';
+  if (/unable to validate email|invalid email|email_address_invalid/.test(all)) return '邮箱格式不正确';
+  if (/email not confirmed|email_not_confirmed/.test(all)) return '邮箱还没有完成验证，请先去邮箱点确认链接';
+  if (/rate limit|too many requests|over_.*rate_limit/.test(all)) return '操作太频繁，请稍后再试';
+  if (/network|failed to fetch|load failed/.test(all)) return '连接不上云端服务，请检查网络后重试';
+  if (/invalid refresh token|refresh_token|jwt expired|token.*expired/.test(all)) return '登录已过期，请重新登录';
+  if (/signup.*disabled|signups.*disabled/.test(all)) return '当前暂未开放注册';
+  return (e && e.message && !/failed|error|http/i.test(e.message)) ? e.message : '操作失败，请稍后再试';
+}
+async function cloudRequest(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({ apikey: CLOUD.key }, opts.headers || {});
+  if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
+  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(CLOUD.url + path, {
+      method: opts.method || 'GET', headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    });
+  } catch (e) {
+    const err = new Error('连接不上云端服务，请检查网络后重试');
+    err.network = true;
+    throw err;
+  }
+  const text = await res.text();
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+  if (!res.ok) {
+    const rawMsg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
+    const err = new Error(rawMsg);
+    err.status = res.status;
+    err.code = (data && (data.error_code || data.error || data.code)) || '';
+    err.detail = rawMsg;
+    throw err;
+  }
+  return data;
+}
+function applyAuthPayload(data){
+  const user = data && data.user ? data.user : (data && data.id ? data : null);
+  if (!data || !data.access_token || !data.refresh_token || !user) return null;
+  const expiresAt = data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600));
+  const a = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: expiresAt, user: { id: user.id, email: user.email || '' } };
+  storeAuth(a);
+  return a;
+}
+async function refreshSession(force){
+  if (!auth) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (!force && auth.expires_at && auth.expires_at - now > 90) return auth;
+  const data = await cloudRequest('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: auth.refresh_token } });
+  const a = applyAuthPayload(data);
+  if (!a) throw new Error('登录已过期，请重新登录');
+  return a;
+}
+function expireSession(){
+  storeAuth(null);
+  try { localStorage.removeItem(CLOUD_META_KEY); } catch (e) {}
+  sync.status = 'error';
+  sync.error = '登录已过期，请重新登录';
+  sync.notice = '登录已过期，请重新登录';
+  sync.queued = null;
+  if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; }
+  if (ui.route) { renderSidebar(ui.route); renderTopbar(ui.route); }
+  if (ui.modalOpen && ui.modalKind === 'account') openAccountModal();
+}
+async function cloudAuthed(path, opts){
+  let a = await refreshSession(false);
+  if (!a) throw new Error('登录已过期，请重新登录');
+  try {
+    return await cloudRequest(path, Object.assign({}, opts, { token: a.access_token }));
+  } catch (e) {
+    if (e.status === 401) {
+      try {
+        a = await refreshSession(true);
+        return await cloudRequest(path, Object.assign({}, opts, { token: a.access_token }));
+      } catch (e2) {
+        if (e2.status === 400 || e2.status === 401 || /refresh/.test(String(e2.message).toLowerCase())) {
+          expireSession();
+          const err = new Error('登录已过期，请重新登录');
+          err.expired = true;
+          throw err;
+        }
+        throw e2;
+      }
+    }
+    throw e;
+  }
+}
+function syncStatusInfo(){
+  if (!auth) return { cls:'off', label:'本地保存', sidebar:'本地保存 · 登录后可跨设备同步', detail:'登录后手机和电脑共享进度' };
+  if (sync.status === 'syncing') return { cls:'syncing', label:'同步中…', sidebar:'正在同步到云端…', detail:'正在把本机进度同步到云端…' };
+  if (sync.status === 'offline') return { cls:'error', label:'离线 · 待同步', sidebar:'当前离线 · 联网后自动同步', detail: sync.error || '当前网络不可用，联网后会自动同步' };
+  if (sync.status === 'error') return { cls:'error', label:'同步失败', sidebar:'同步失败 · 点此重试', detail: sync.error || '同步失败，请稍后手动重试' };
+  if (sync.status === 'idle') return { cls:'syncing', label:'等待同步…', sidebar:'正在连接云端…', detail:'正在准备同步…' };
+  return { cls:'ok', label:'已同步', sidebar:'已同步 · 手机电脑进度一致', detail: (sync.lastSyncAt ? '上次同步：' + fmtSyncTime(sync.lastSyncAt) : '云端和本机进度一致') };
+}
+function fmtSyncTime(ts){ const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function accountHandle(){ return auth && auth.user && auth.user.email ? auth.user.email.split('@')[0] : '我的账号'; }
+function accountChipHTML(){
+  const info = syncStatusInfo();
+  return '<button class="account-chip' + (auth ? ' logged' : '') + '" onclick="openAccountModal()" title="' + esc(auth ? '已登录：' + auth.user.email + ' · ' + info.label : '登录后手机和电脑同步学习进度') + '">' +
+    '<span class="sync-dot ' + info.cls + '"></span>' + ic('user') + '<span class="ac-label">' + esc(auth ? accountHandle() : '登录') + '</span>' +
+  '</button>';
+}
+function refreshAccountUI(){
+  if (!ui.route) return;
+  renderSidebar(ui.route);
+  renderTopbar(ui.route);
+  if (ui.modalOpen && ui.modalKind === 'account') openAccountModal();
+}
+function setSyncStatus(status, opts){
+  opts = opts || {};
+  sync.status = status;
+  if (typeof opts.error === 'string') sync.error = opts.error;
+  if (opts.lastSyncAt) sync.lastSyncAt = opts.lastSyncAt;
+  if (status === 'synced' && !sync.error) sync.notice = '';
+  refreshAccountUI();
+}
+function scheduleCloudSync(delay){
+  if (!auth) return;
+  if (sync.timer) clearTimeout(sync.timer);
+  sync.timer = setTimeout(() => { sync.timer = null; if (auth) syncNow({ reason: 'auto' }); }, delay || 1300);
+}
+async function doSync(opts){
+  opts = opts || {};
+  if (!auth) return { ok: false };
+  setSyncStatus('syncing');
+  try {
+    const uid = auth.user.id;
+    let remote = null, merged;
+    if (!opts.overwrite) {
+      const rows = await cloudAuthed('/rest/v1/' + CLOUD.table + '?user_id=eq.' + encodeURIComponent(uid) + '&select=data,updated_at');
+      remote = Array.isArray(rows) ? rows[0] : null;
+      merged = remote && remote.data && typeof remote.data === 'object' ? mergeStores(remote.data, store) : normalizeStore(store);
+      if (!sameData(merged, store)) {
+        persistLocalOnly(merged);
+        if (!ui.modalOpen) rerender();
+      }
+    } else {
+      merged = normalizeStore(store);
+    }
+    const remoteStr = remote ? stableStringify(normalizeStore(remote.data)) : '';
+    const mergedStr = stableStringify(merged);
+    if (opts.overwrite || !remote || mergedStr !== remoteStr) {
+      const up = await cloudAuthed('/rest/v1/' + CLOUD.table + '?on_conflict=user_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: { user_id: uid, data: merged }
+      });
+      const row = Array.isArray(up) ? up[0] : up;
+      saveCloudMeta({ userId: uid, lastCloudAt: row && row.updated_at || new Date().toISOString() });
+    } else {
+      saveCloudMeta({ userId: uid, lastCloudAt: remote.updated_at });
+    }
+    sync.error = '';
+    setSyncStatus('synced', { lastSyncAt: Date.now() });
+    return { ok: true };
+  } catch (e) {
+    if (e && e.expired) return { ok: false, expired: true };
+    const offline = (typeof navigator !== 'undefined' && navigator.onLine === false) || e.network;
+    sync.status = offline ? 'offline' : 'error';
+    sync.error = friendlyCloudError(e);
+    refreshAccountUI();
+    return { ok: false, error: sync.error };
+  }
+}
+async function syncNow(opts){
+  opts = opts || {};
+  if (!auth) return { ok: false };
+  if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; }
+  if (sync.running) { sync.queued = opts; return sync.running; }
+  sync.running = (async () => {
+    let res;
+    try { res = await doSync(opts); }
+    finally { sync.running = null; }
+    if (sync.queued) {
+      const q = sync.queued; sync.queued = null;
+      if (q.overwrite) return syncNow(q);
+      scheduleCloudSync(350);
+    }
+    return res;
+  })();
+  return sync.running;
+}
+function overwriteCloudAfterLocalChange(){
+  if (!auth) return;
+  syncNow({ overwrite: true, reason: 'overwrite' });
+}
+function startCloudPolling(){
+  if (sync.pollTimer) clearInterval(sync.pollTimer);
+  sync.pollTimer = setInterval(() => {
+    if (!auth || sync.running || sync.timer || document.hidden) return;
+    syncNow({ reason: 'poll' });
+  }, 45000);
+  if (cloudListenersBound) return;
+  cloudListenersBound = true;
+  window.addEventListener('online', () => { if (auth) syncNow({ reason: 'online' }); });
+  window.addEventListener('offline', () => { if (auth) { sync.status = 'offline'; sync.error = '当前网络不可用，联网后会自动同步'; refreshAccountUI(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && auth && !sync.running && !sync.timer) syncNow({ reason: 'visible' });
+  });
+}
+function initCloud(){
+  if (cloudBooted) return;
+  cloudBooted = true;
+  if (!auth) return;
+  let owner = '';
+  try { owner = localStorage.getItem(OWNER_KEY) || ''; } catch (e) {}
+  if (owner && owner !== auth.user.id) {
+    store = blankStore();
+    persistLocalOnly(store);
+    if (!ui.modalOpen) rerender();
+  }
+  try { localStorage.setItem(OWNER_KEY, auth.user.id); } catch (e) {}
+  startCloudPolling();
+  syncNow({ reason: 'boot' });
+}
+async function afterAuthSuccess(data){
+  let prevOwner = '';
+  try { prevOwner = localStorage.getItem(OWNER_KEY) || ''; } catch (e) {}
+  const a = applyAuthPayload(data);
+  if (!a) throw new Error('登录失败，请稍后再试');
+  if (prevOwner && prevOwner !== a.user.id) {
+    store = blankStore();
+    persistLocalOnly(store);
+    try { localStorage.removeItem(CLOUD_META_KEY); } catch (e) {}
+  }
+  try { localStorage.setItem(OWNER_KEY, a.user.id); } catch (e) {}
+  sync.status = 'syncing'; sync.error = ''; sync.notice = ''; sync.lastSyncAt = 0;
+  closeModal();
+  ui.authMode = 'login';
+  render();
+  startCloudPolling();
+  const res = await syncNow({ reason: 'login' });
+  if (res && res.ok) toast('已登录，学习进度已同步', 'ok');
+  else if (res && res.expired) toast('登录已过期，请重新登录', 'warn');
+  else toast('已登录，但同步暂时失败，稍后会自动重试', 'warn');
+  return res;
+}
+function setAuthMsg(text, kind){
+  const el = document.getElementById('authMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+  el.style.display = text ? '' : 'none';
+}
+function setAuthBusy(busy){
+  const btn = document.getElementById('authSubmit');
+  if (!btn) return;
+  btn.disabled = !!busy;
+  btn.textContent = busy ? (ui.authMode === 'signup' ? '正在注册…' : '正在登录…') : (ui.authMode === 'signup' ? '注册并登录' : '登录');
+}
+function switchAuthMode(mode){
+  if (sync.authBusy) return;
+  ui.authMode = mode === 'signup' ? 'signup' : 'login';
+  const isSignup = ui.authMode === 'signup';
+  const tLogin = document.getElementById('authTabLogin'), tSignup = document.getElementById('authTabSignup');
+  const btn = document.getElementById('authSubmit'), hint = document.getElementById('authHint'), pass = document.getElementById('authPassword');
+  if (tLogin) tLogin.classList.toggle('on', !isSignup);
+  if (tSignup) tSignup.classList.toggle('on', isSignup);
+  if (btn) btn.textContent = isSignup ? '注册并登录' : '登录';
+  if (pass) pass.autocomplete = isSignup ? 'new-password' : 'current-password';
+  if (hint) hint.textContent = isSignup ? '用邮箱注册，设置至少 6 位密码；注册后直接登录，不需要邮箱验证。' : '用注册时的邮箱和密码登录；忘记密码可在 Supabase 后台重置。';
+  setAuthMsg('');
+}
+function openAccountModal(){
+  if (!auth) {
+    const isSignup = ui.authMode === 'signup';
+    openModal(
+      '<div class="modal-head"><div><div class="eyebrow">学习账号</div><h3>' + (isSignup ? '注册学习账号' : '登录学习账号') + '</h3><p>登录后，手机、电脑用同一账号，章节进度、错题本和模拟考试记录自动保持一致。</p></div>' +
+      '<button class="modal-close" onclick="closeModal()" aria-label="关闭">' + ic('close') + '</button></div>' +
+      (sync.notice ? '<div class="auth-notice">' + ic('info') + '<span>' + esc(sync.notice) + '</span></div>' : '') +
+      '<div class="auth-tabs" role="tablist">' +
+        '<button type="button" id="authTabLogin" class="auth-tab' + (!isSignup ? ' on' : '') + '" onclick="switchAuthMode(\'login\')">登录</button>' +
+        '<button type="button" id="authTabSignup" class="auth-tab' + (isSignup ? ' on' : '') + '" onclick="switchAuthMode(\'signup\')">注册新账号</button>' +
+      '</div>' +
+      '<form class="auth-form" onsubmit="submitAuth(event)">' +
+        '<div class="auth-field"><label for="authEmail">邮箱</label><input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required></div>' +
+        '<div class="auth-field"><label for="authPassword">密码</label><input id="authPassword" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="至少 6 位" minlength="6" required></div>' +
+        '<div class="auth-hint" id="authHint">' + (isSignup ? '用邮箱注册，设置至少 6 位密码；注册后直接登录，不需要邮箱验证。' : '用注册时的邮箱和密码登录；忘记密码可在 Supabase 后台重置。') + '</div>' +
+        '<div class="auth-msg" id="authMsg" role="alert" style="display:none"></div>' +
+        '<button type="submit" class="btn btn-primary btn-block btn-lg" id="authSubmit">' + (isSignup ? '注册并登录' : '登录') + '</button>' +
+      '</form>' +
+      '<div class="auth-foot"><span>' + ic('cloud') + ' 数据保存在你自己的 Supabase 项目中，仅本人账号可读写。</span><button class="link-btn" onclick="closeModal()">先不登录，继续本地刷题</button></div>',
+      { kind: 'account' }
+    );
+    sync.notice = '';
+    return;
+  }
+  const ov = overallStats(), ws = wrongStats();
+  const info = syncStatusInfo();
+  const email = (auth.user && auth.user.email) || '';
+  const initial = (email || '我').slice(0, 1).toUpperCase();
+  const busy = sync.status === 'syncing';
+  openModal(
+    '<div class="modal-head"><div><div class="eyebrow">学习账号</div><h3>已登录</h3><p>手机、电脑登录同一账号即可共享学习进度。</p></div>' +
+    '<button class="modal-close" onclick="closeModal()" aria-label="关闭">' + ic('close') + '</button></div>' +
+    '<div class="account-card"><div class="account-avatar">' + esc(initial) + '</div><div class="account-main"><b>' + esc(email) + '</b>' +
+      '<span class="account-status ' + info.cls + '"><span class="sync-dot ' + info.cls + '"></span>' + esc(info.label) + ' · ' + esc(info.detail) + '</span></div></div>' +
+    '<div class="data-grid"><div class="data-cell"><b>' + ov.done + '</b><span>已练题目</span></div><div class="data-cell"><b>' + ws.active + '</b><span>待巩固错题</span></div><div class="data-cell"><b>' + store.exams.length + '</b><span>考试记录</span></div></div>' +
+    '<div class="account-actions">' +
+      '<button class="btn btn-soft btn-block"' + (busy ? ' disabled' : '') + ' onclick="manualSync()">' + ic('sync') + (busy ? '正在同步…' : '立即同步') + '</button>' +
+      '<button class="btn btn-bad btn-block btn-sm" onclick="confirmSignOut()">' + ic('logout') + '退出登录</button>' +
+    '</div>' +
+    '<p class="small muted" style="margin:11px 0 0;line-height:1.7">退出登录会清除本机缓存的学习记录，云端记录会保留；下次登录同一账号会自动同步回来。</p>' +
+    '<div class="account-foot"><button class="link-btn" onclick="closeModal();openDataModal()">' + ic('settings') + ' 学习记录备份 / 清空</button><button class="link-btn" onclick="closeModal()">关闭</button></div>',
+    { kind: 'account' }
+  );
+}
+async function submitAuth(e){
+  if (e) e.preventDefault();
+  if (sync.authBusy) return;
+  const emailEl = document.getElementById('authEmail');
+  const passEl = document.getElementById('authPassword');
+  if (!emailEl || !passEl) return;
+  const email = emailEl.value.trim();
+  const password = passEl.value;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAuthMsg('请输入正确的邮箱地址', 'error'); return; }
+  if (password.length < 6) { setAuthMsg('密码至少需要 6 位', 'error'); return; }
+  sync.authBusy = true;
+  setAuthBusy(true);
+  setAuthMsg('');
+  try {
+    let data;
+    if (ui.authMode === 'signup') {
+      data = await cloudRequest('/auth/v1/signup', { method: 'POST', body: { email, password } });
+      if (!data || !data.access_token) {
+        setAuthMsg('注册成功，请先到邮箱点击确认链接，再回来登录。', 'ok');
+        return;
+      }
+    } else {
+      data = await cloudRequest('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+    }
+    await afterAuthSuccess(data);
+  } catch (err) {
+    setAuthMsg(friendlyCloudError(err), 'error');
+  } finally {
+    sync.authBusy = false;
+    setAuthBusy(false);
+  }
+}
+async function manualSync(){
+  if (!auth) return;
+  const res = await syncNow({ reason: 'manual' });
+  if (res && res.ok) toast('已同步到云端', 'ok');
+  else if (!(res && res.expired)) toast('同步失败：' + (sync.error || '请稍后再试'), 'warn');
+}
+function confirmSignOut(){
+  confirmDialog('退出登录？', '退出后会清除本机缓存的学习记录，<b>云端记录会保留</b>；下次登录同一账号会自动同步回来。', '退出登录', () => { doSignOut(); }, true);
+}
+function doSignOut(){
+  const token = auth && auth.access_token;
+  if (token) cloudRequest('/auth/v1/logout', { method: 'POST', token }).catch(() => {});
+  storeAuth(null);
+  try { localStorage.removeItem(OWNER_KEY); localStorage.removeItem(CLOUD_META_KEY); localStorage.removeItem(STORE_KEY); } catch (e) {}
+  if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; }
+  sync.queued = null; sync.status = 'off'; sync.error = ''; sync.notice = ''; sync.lastSyncAt = 0;
+  ui.authMode = 'login';
+  store = blankStore();
+  ui.aiOpen = false; ui.aiDraft = ''; ui.aiQuick = null;
+  closeModal();
+  render();
+  toast('已退出登录，云端记录已保留');
+}
 
 /* sanitize stale persisted sessions */
 (function sanitizeStore(){
@@ -1181,6 +1863,7 @@ function recordAttempt(qid, correct, opts){
   const dk = dateKey();
   const day = store.daily[dk] || { attempts: 0, correct: 0 };
   day.attempts = (day.attempts || 0) + 1; if (correct) day.correct = (day.correct || 0) + 1;
+  day.at = now;
   store.daily[dk] = day;
 
   if (correct) {
@@ -1205,7 +1888,7 @@ function recordAttempt(qid, correct, opts){
    ============================================================ */
 let ui = {
   route: null, routeName: 'home', aiOpen: false, aiDraft: '', aiQuick: null,
-  sidebarOpen: false, modalOpen: false, _confirm: null,
+  sidebarOpen: false, modalOpen: false, modalKind: '', _confirm: null,
   setup: null, examSetup: null, pendingImport: null,
   wrongFilter: { status: 'active', ch: 'all', type: 'all' }
 };
@@ -1241,6 +1924,7 @@ function rerenderTop(){
 function openModal(html, opts){
   opts = opts || {};
   ui.modalOpen = true;
+  ui.modalKind = opts.kind || '';
   document.getElementById('modalRoot').innerHTML =
     '<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">' +
       '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>' +
@@ -1249,6 +1933,7 @@ function openModal(html, opts){
 }
 function closeModal(){
   ui.modalOpen = false;
+  ui.modalKind = '';
   document.getElementById('modalRoot').innerHTML = '';
   document.body.classList.remove('modal-open');
   ui._confirm = null;
@@ -1336,7 +2021,8 @@ function renderSidebar(route){
       '</div>' +
       '<div class="side-motto">勤求古训 · 博采众方</div>' +
       '<div class="sidebar-foot">' +
-        '<div class="save-indicator"><span class="save-dot"></span><span>进度只保存在当前浏览器</span></div>' +
+        '<div class="save-indicator"><span class="save-dot ' + syncStatusInfo().cls + '"></span><span>' + esc(syncStatusInfo().sidebar) + '</span></div>' +
+        '<button class="manage-btn account-manage-btn" onclick="closeSidebar();openAccountModal()">' + ic('user') + '<span>' + (auth ? '账号 · ' + esc(accountHandle()) : '登录 / 注册 · 云同步') + '</span></button>' +
         '<button class="manage-btn" onclick="closeSidebar();openDataModal()">' + ic('settings') + '<span>数据管理 · 备份 / 清空</span></button>' +
       '</div>' +
     '</aside>';
@@ -1367,6 +2053,7 @@ function renderTopbar(route){
       '<div class="top-right">' +
         '<div class="top-stat">今日 <b>' + (today.attempts || 0) + '</b> 题</div>' +
         '<div class="top-stat">正确率 <b>' + ov.accuracy + '%</b></div>' +
+        accountChipHTML() +
         (route.name === 'practice' ? '<button id="topAiBtn" class="btn btn-soft top-ai js-ai-toggle' + (ui.aiOpen ? ' active' : '') + '" onclick="toggleAi()">' + ic('sparkles') + '<span>AI 解析</span></button>' : '') +
       '</div>' +
     '</header>';
@@ -1646,12 +2333,12 @@ function chaptersHTML(){
 }
 function askDiscardPractice(){
   confirmDialog('放弃当前练习？', '当前未完成的练习进度会被清除，错题记录和学习统计不会受影响。', '放弃练习', () => {
-    store.activePractice = null; save(); rerender(); toast('已放弃当前练习');
+    touchRemoved('practice'); store.activePractice = null; save(); rerender(); toast('已放弃当前练习');
   }, true);
 }
 function askDiscardExam(){
   confirmDialog('放弃这场模拟考试？', '本场已选答案和答题卡记录会被清除，且无法恢复。', '放弃考试', () => {
-    store.activeExam = null; save(); closeModal(); rerender(); toast('已放弃本场考试');
+    touchRemoved('exam'); store.activeExam = null; save(); closeModal(); rerender(); toast('已放弃本场考试');
   }, true);
 }
 function openSetupFromSidebar(chId){ closeSidebar(); openSetup(chId); }
@@ -1956,6 +2643,7 @@ function submitMulti(){
   if (!arr.length) { toast('请至少选择一项', 'warn'); return; }
   const correct = isCorrect(q, arr);
   s.answers[q.id] = { selected: arr, correct };
+  if (s.pending) delete s.pending[q.id];
   recordAttempt(q.id, correct, { wrongMode: s.wrongMode, selected: arr.join('') });
   save(); rerender();
 }
@@ -1968,6 +2656,7 @@ function revealCase(){
   const s = store.activePractice, q = QMAP[s.qids[s.idx]];
   if (!q || q.type !== 'CASE' || s.answers[q.id]) return;
   s.answers[q.id] = { text: typeof s.pending[q.id] === 'string' ? s.pending[q.id] : '', revealed: true };
+  if (s.pending) delete s.pending[q.id];
   save(); rerender();
   setTimeout(() => { const el = document.querySelector('.ref-answer'); if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
 }
@@ -2703,6 +3392,7 @@ function submitExam(){
   };
   store.exams.unshift(result);
   store.exams = store.exams.slice(0, 8);
+  touchRemoved('exam');
   store.activeExam = null;
   save();
   go('exam-result/' + result.id);
@@ -2763,6 +3453,7 @@ function selfAssessExamCase(examId, idx, ok){
   const ex = store.exams.find(e => e.id === examId); if (!ex || !ex.cases[idx]) return;
   const c = ex.cases[idx]; if (c.self !== null) return;
   c.self = !!ok;
+  ex.updatedAt = Date.now();
   recordAttempt(c.qid, !!ok, { wrongMode: false, selected: ok ? '病例分析自评答对' : '病例分析自评未答对' });
   save(); rerender();
 }
@@ -2826,16 +3517,18 @@ function examResultHTML(examId){
    ============================================================ */
 function openDataModal(){
   const ov = overallStats(), ws = wrongStats();
+  const cloudNote = auth ? '已登录：记录会保存在本机，并自动同步到你的云端账号。' : '目前记录只保存在当前浏览器；登录账号后可跨设备同步。';
   openModal(
-    '<div class="modal-head"><div><div class="eyebrow">数据管理</div><h3>学习记录备份</h3><p>章节进度、错题本和模拟考试记录都只保存在当前浏览器中。</p></div>' +
+    '<div class="modal-head"><div><div class="eyebrow">数据管理</div><h3>学习记录备份</h3><p>' + cloudNote + '</p></div>' +
     '<button class="modal-close" onclick="closeModal()" aria-label="关闭">' + ic('close') + '</button></div>' +
     '<div class="data-grid"><div class="data-cell"><b>' + ov.done + '</b><span>已练题目</span></div><div class="data-cell"><b>' + ov.accuracy + '%</b><span>累计正确率</span></div><div class="data-cell"><b>' + ws.active + '</b><span>待巩固错题</span></div></div>' +
     '<div class="data-actions">' +
       '<button class="btn btn-soft btn-block" onclick="exportData()">' + ic('download') + '导出学习记录（JSON 备份）</button>' +
       '<label class="btn btn-soft btn-block" style="cursor:pointer">' + ic('upload') + '导入学习记录（恢复备份）<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>' +
+      (!auth ? '<button class="btn btn-soft btn-block" onclick="closeModal();openAccountModal()">' + ic('cloud') + '登录 / 注册，开启云同步</button>' : '') +
     '</div>' +
     '<div class="modal-danger-zone"><button class="btn btn-bad btn-block btn-sm" onclick="confirmClearData()">' + ic('trash') + '清空全部学习记录</button></div>' +
-    '<p class="small muted" style="margin:11px 0 0;line-height:1.7">换设备、换浏览器或清理浏览器缓存前，建议先导出备份。导入备份会覆盖当前记录。</p>'
+    '<p class="small muted" style="margin:11px 0 0;line-height:1.7">换设备、换浏览器或清理浏览器缓存前，建议先导出备份。导入备份会覆盖当前记录' + (auth ? '及云端记录' : '') + '。</p>'
   );
 }
 function exportData(){
@@ -2860,7 +3553,7 @@ function importData(input){
         store = Object.assign(base, data);
         store.stats = data.stats || {}; store.wrong = data.wrong || {}; store.daily = data.daily || {}; store.exams = Array.isArray(data.exams) ? data.exams.filter(e => e && e.id && Array.isArray(e.items)) : [];
         store.activePractice = null; store.activeExam = null;
-        save(); closeModal(); render(); toast('学习记录已恢复', 'ok');
+        save(); overwriteCloudAfterLocalChange(); closeModal(); render(); toast('学习记录已恢复', 'ok');
       }, true);
     } catch (e) { toast('文件内容不是有效的学习记录备份', 'warn'); }
   };
@@ -2869,9 +3562,9 @@ function importData(input){
 function confirmClearData(){
   confirmDialog('清空全部学习记录？', '章节进度、错题本、模拟考试记录和今日统计都会被清除，且无法恢复。建议先导出备份。', '确认清空', () => {
     const ai = ui.aiOpen;
-    store = blankStore(); save();
+    store = blankStore(); save(); overwriteCloudAfterLocalChange();
     ui.examSetup = null; ui.aiOpen = false; ui.aiDraft = ''; ui.aiQuick = null;
-    closeModal(); render(); toast('全部学习记录已清空');
+    closeModal(); render(); toast(auth ? '全部学习记录已清空，正在同步到云端' : '全部学习记录已清空');
   }, true);
 }
 
@@ -2926,6 +3619,7 @@ document.addEventListener('keydown', e => {
    ============================================================ */
 if (!location.hash) location.hash = '#/home';
 render();
+initCloud();
 </script>
 </body>
 </html>
