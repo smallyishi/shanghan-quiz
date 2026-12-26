@@ -733,6 +733,44 @@ body.modal-open{overflow:hidden}
 .summary-review{margin-top:20px;text-align:left}
 .summary-review h3{font-family:var(--serif);font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:7px}
 
+/* ===== Daily announcement ===== */
+body.announce-open{overflow:hidden}
+.announce-backdrop{
+  position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 50% 32%,rgba(31,81,68,.22),transparent 56%),rgba(10,24,20,.68);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadeIn .2s ease;
+}
+.announce-card{
+  position:relative;width:min(470px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;
+  padding:28px 27px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.6);text-align:center;
+  background:linear-gradient(180deg,#fffdf8 0%,#fbf5e9 100%);
+  box-shadow:0 30px 90px rgba(4,18,13,.38);animation:popIn .22s ease;
+}
+.announce-card::before{
+  content:"";position:absolute;inset:8px;border:1px solid rgba(181,138,75,.22);border-radius:18px;pointer-events:none;
+}
+.announce-card>*{position:relative;z-index:1}
+.announce-seal{
+  width:52px;height:52px;margin:2px auto 12px;border-radius:14px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:24px;color:#fff6e4;
+  background:linear-gradient(145deg,#c15844,#9f3e2d);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 8px 18px rgba(159,62,45,.24);
+}
+.announce-eyebrow{font-size:10.5px;letter-spacing:2.6px;color:var(--gold);font-weight:700;margin-bottom:4px}
+.announce-title{font-family:var(--serif);font-size:28px;letter-spacing:5px;line-height:1.3;margin:0 0 16px;color:var(--ink)}
+.announce-body{font-size:14.5px;line-height:1.95;color:var(--ink-2);text-align:left}
+.announce-body p{margin:0}
+.announce-wechat{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:12px 0;padding:12px 14px;border-radius:15px;background:#f5efe1;border:1px dashed #d8c6a6;
+}
+.announce-wechat-label{font-size:11.5px;font-weight:700;color:#8a7a62;letter-spacing:1px;flex:none}
+.announce-wechat-num{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:1.5px;line-height:1.2;color:var(--pine);user-select:all;-webkit-user-select:all;margin-right:auto}
+.announce-copy{flex:none;height:34px;font-size:12px}
+.announce-actions{margin-top:20px}
+.announce-actions .btn-block{width:100%}
+.announce-foot{margin:10px 0 0;font-size:11px;color:var(--faint);letter-spacing:.2px}
+
 /* ===== Modal & toast ===== */
 .modal-backdrop{
   position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:18px;
@@ -971,6 +1009,13 @@ label.btn{display:inline-flex}
   .sheet-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
   .modal{padding:19px 16px 17px;border-radius:19px}
   .modal-head h3{font-size:19px}
+  .announce-backdrop{padding:14px}
+  .announce-card{padding:24px 19px 17px;border-radius:21px}
+  .announce-title{font-size:25px;margin-bottom:13px}
+  .announce-body{font-size:14px;line-height:1.85}
+  .announce-wechat{padding:11px 12px;margin:10px 0}
+  .announce-wechat-num{font-size:20px}
+  .announce-actions{margin-top:17px}
   .setup-types{grid-template-columns:minmax(0,1fr)}
   .setup-row{grid-template-columns:minmax(0,1fr);gap:11px}
   .data-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1226,6 +1271,7 @@ label.btn{display:inline-flex}
   </main>
 </div>
 <div id="modalRoot"></div>
+<div id="announcementRoot"></div>
 <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 <script>
 
@@ -4491,9 +4537,63 @@ function confirmClearData(){
 }
 
 /* ============================================================
+   Daily announcement
+   ============================================================ */
+const ANNOUNCEMENT_SEEN_KEY = 'shanghan_quiz_announcement_v1';
+const ANNOUNCEMENT_WECHAT = '17364655061';
+function maybeShowDailyAnnouncement(){
+  if (location.hash === '#/' + ADMIN_ROUTE) return;
+  let seen = '';
+  try { seen = localStorage.getItem(ANNOUNCEMENT_SEEN_KEY) || ''; } catch (e) {}
+  if (seen === dateKey()) return;
+  showDailyAnnouncement();
+}
+function showDailyAnnouncement(){
+  const root = document.getElementById('announcementRoot');
+  if (!root) return;
+  document.body.classList.add('announce-open');
+  root.innerHTML =
+    '<div class="announce-backdrop">' +
+      '<section class="announce-card" role="dialog" aria-modal="true" aria-labelledby="announceTitle">' +
+        '<div class="announce-seal" aria-hidden="true">告</div>' +
+        '<div class="announce-eyebrow">网站公告</div>' +
+        '<h2 class="announce-title" id="announceTitle">公告</h2>' +
+        '<div class="announce-body">' +
+          '<p>由于狐友账号被封禁了，大家使用过程中有问题的或者还有朋友需要购买的，可以通过添加微信：</p>' +
+          '<div class="announce-wechat">' +
+            '<span class="announce-wechat-label">微信号</span>' +
+            '<span class="announce-wechat-num">' + ANNOUNCEMENT_WECHAT + '</span>' +
+            '<button type="button" class="btn btn-soft btn-sm announce-copy" onclick="copyAnnouncementWechat()">' + ic('copy') + '复制微信号</button>' +
+          '</div>' +
+          '<p>来联系。</p>' +
+        '</div>' +
+        '<div class="announce-actions">' +
+          '<button type="button" class="btn btn-primary btn-lg btn-block" id="announceCloseBtn" onclick="closeDailyAnnouncement()">我知道了，开始刷题</button>' +
+        '</div>' +
+        '<p class="announce-foot">每天仅提示一次，今日关闭后不再打扰</p>' +
+      '</section>' +
+    '</div>';
+  setTimeout(() => { const b = document.getElementById('announceCloseBtn'); if (b) b.focus(); }, 60);
+}
+function closeDailyAnnouncement(){
+  try { localStorage.setItem(ANNOUNCEMENT_SEEN_KEY, dateKey()); } catch (e) {}
+  const root = document.getElementById('announcementRoot');
+  if (root) root.innerHTML = '';
+  document.body.classList.remove('announce-open');
+}
+async function copyAnnouncementWechat(){
+  const ok = await copyText(ANNOUNCEMENT_WECHAT);
+  toast(ok ? '微信号已复制' : '复制失败，请手动复制', ok ? 'ok' : 'warn');
+}
+
+/* ============================================================
    Global keyboard
    ============================================================ */
 document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('announce-open')) {
+    if (e.key === 'Escape') closeDailyAnnouncement();
+    return;
+  }
   if (e.key === 'Escape') {
     if (ui.modalOpen) { closeModal(); return; }
     if (ui.sidebarOpen) { toggleSidebar(false); return; }
@@ -4541,6 +4641,7 @@ document.addEventListener('keydown', e => {
    ============================================================ */
 if (!location.hash) location.hash = '#/home';
 render();
+maybeShowDailyAnnouncement();
 initCloud();
 
 </script>
