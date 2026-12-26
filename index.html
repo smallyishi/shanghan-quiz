@@ -2234,6 +2234,7 @@ function recordAttempt(qid, correct, opts){
 /* ============================================================
    App state & router
    ============================================================ */
+const ADMIN_ROUTE = 'shgl-manage-8f3c';
 let ui = {
   route: null, routeName: 'home', aiOpen: false, aiDraft: '', aiQuick: null,
   sidebarOpen: false, modalOpen: false, modalKind: '', _confirm: null,
@@ -2287,6 +2288,15 @@ function closeModal(){
   document.body.classList.remove('modal-open');
   ui._confirm = null;
   if (wasKind === 'adminUsers') adminResetUsersState();
+  if (wasKind === 'adminHub' || wasKind === 'adminUsers' || wasKind === 'adminCodes' || (wasKind === 'account' && !auth)) {
+    setTimeout(() => {
+      if (ui.modalOpen || location.hash !== '#/' + ADMIN_ROUTE) return;
+      try {
+        history.replaceState(null, '', location.pathname + location.search + '#/home');
+        render();
+      } catch (e) { location.hash = '#/home'; }
+    }, 0);
+  }
 }
 function confirmDialog(title, message, okText, onOk, danger){
   ui._confirm = onOk;
@@ -2428,6 +2438,7 @@ function closeSidebar(){ if (ui.sidebarOpen) toggleSidebar(false); }
 function render(){
   const route = parseHash();
   // guards
+  const isAdminRoute = route.name === ADMIN_ROUTE;
   if (route.name === 'practice' && (!store.activePractice || !store.activePractice.qids || !store.activePractice.qids.every(id => QMAP[id]))) {
     if (store.activePractice) { store.activePractice = null; save(); }
     if (location.hash !== '#/chapters') { location.hash = '#/chapters'; return; }
@@ -2457,6 +2468,7 @@ function render(){
   else html = homeHTML();
   view.innerHTML = html;
   if (route.name === 'exam-run') updateExamTimer();
+  if (isAdminRoute && !ui.modalOpen) openAdminHubModal();
 }
 
 function accessChipHTML(){
@@ -4024,6 +4036,24 @@ async function adminListCodes(){
 /* ============================================================
    Admin user data
    ============================================================ */
+function openAdminHubModal(){
+  if (!auth) {
+    sync.notice = '请先登录你的学习账号，再进入管理控制台。';
+    ui.authMode = 'login';
+    openAccountModal();
+    return;
+  }
+  openModal(
+    '<div class="modal-head"><div><div class="eyebrow">管理员工具</div><h3>管理控制台</h3><p>普通用户页面不显示这个入口；进入后仍需输入管理员口令。</p></div>' +
+    '<button class="modal-close" onclick="closeModal()" aria-label="关闭">' + ic('close') + '</button></div>' +
+    '<div class="data-actions">' +
+      '<button class="btn btn-soft btn-block" onclick="closeModal();openAdminUsersModal()">' + ic('user') + '用户数据</button>' +
+      '<button class="btn btn-soft btn-block" onclick="closeModal();openAdminCodesModal()">' + ic('key') + '激活码管理</button>' +
+    '</div>' +
+    '<p class="small muted" style="margin:11px 0 0;line-height:1.7">关闭后会清除当前加载的数据和口令缓存。</p>',
+    { kind: 'adminHub' }
+  );
+}
 function adminResetUsersState(){
   adminKeyCache = '';
   adminUsersState = { stage:'gate', loading:false, error:'', summary:null, users:[], query:'', filter:'all', detail:null, detailUserId:'', detailError:'' };
@@ -4418,8 +4448,6 @@ function openDataModal(){
       '<button class="btn btn-soft btn-block" onclick="exportData()">' + ic('download') + '导出学习记录（JSON 备份）</button>' +
       '<label class="btn btn-soft btn-block" style="cursor:pointer">' + ic('upload') + '导入学习记录（恢复备份）<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>' +
       (!auth ? '<button class="btn btn-soft btn-block" onclick="closeModal();openAccountModal()">' + ic('cloud') + '登录 / 注册，开启云同步</button>' : '') +
-      '<button class="btn btn-soft btn-block" onclick="closeModal();openAdminUsersModal()">' + ic('user') + '用户数据（管理员查看）</button>' +
-      '<button class="btn btn-soft btn-block" onclick="closeModal();openAdminCodesModal()">' + ic('key') + '激活码管理（生成 / 查看）</button>' +
     '</div>' +
     '<div class="modal-danger-zone"><button class="btn btn-bad btn-block btn-sm" onclick="confirmClearData()">' + ic('trash') + '清空全部学习记录</button></div>' +
     '<p class="small muted" style="margin:11px 0 0;line-height:1.7">换设备、换浏览器或清理浏览器缓存前，建议先导出备份。导入备份会覆盖当前记录' + (auth ? '及云端记录' : '') + '。</p>'
