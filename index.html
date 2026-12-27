@@ -1276,6 +1276,44 @@ label.btn{display:inline-flex}
   .admin-modal-pad{padding-left:14px;padding-right:14px}
 }
 
+/* ===== My answer override ===== */
+.my-ans-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;border:1px solid #e1d7c6;background:#fffdf8;color:#746a59;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.2}
+.my-ans-btn svg{width:12px;height:12px}
+.my-ans-btn:hover{border-color:#85aa9b;background:#edf5f1;color:var(--pine)}
+.my-ans-btn.on{border-color:#9cc0ad;background:#edf5f1;color:var(--pine)}
+.fb-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.fb-ans-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:inherit;opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.fb-ans-btn:hover{opacity:1}
+.fb-ans-btn svg{width:12px;height:12px}
+.my-ans-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:#e7f1ec;color:#2b6e57;font-size:10px;font-weight:700;line-height:1.55;white-space:nowrap}
+.wc-ans-edit{display:inline-flex;align-items:center;gap:3px;margin-left:2px;font-size:11px;font-weight:600;color:var(--pine)}
+.wc-ans-edit svg{width:11px;height:11px}
+.review-ans-edit{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--pine)}
+.review-ans-edit svg{width:11px;height:11px}
+.my-ans-q{padding:11px 12px;border:1px solid #e8dece;border-radius:12px;background:#fbf7ef;margin-bottom:12px}
+.my-ans-qmeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:5px}
+.my-ans-prompt{font-size:13px;line-height:1.7;color:var(--ink);max-height:112px;overflow:auto;white-space:pre-line}
+.my-ans-label{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:7px}
+.my-ans-label span:last-child{color:var(--pine);font-weight:600}
+.my-ans-options{display:flex;flex-direction:column;gap:7px}
+.my-ans-opt{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 10px;text-align:left;border:1.5px solid #e8e0d2;border-radius:11px;background:#fffdf9;color:var(--ink);font-size:12.5px;line-height:1.55;transition:border-color .15s,background .15s}
+.my-ans-opt:hover{border-color:#a8bfb3;background:#fcfaf4}
+.my-ans-opt .letter{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #d8cebb;background:#fff;color:#6c726b;font-size:11px;font-weight:700}
+.my-ans-opt .my-ans-opt-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.my-ans-opt .my-ans-opt-mark{flex:none;width:18px;height:18px;display:grid;place-items:center;color:transparent}
+.my-ans-opt .my-ans-opt-mark svg{width:15px;height:15px}
+.my-ans-opt.on{border-color:#7ca898;background:#eff5f2}
+.my-ans-opt.on .letter{background:var(--pine);border-color:var(--pine);color:#fff}
+.my-ans-opt.on .my-ans-opt-mark{color:#2b7561}
+.my-ans-actions{margin-top:15px}
+.my-ans-reset{margin-right:auto}
+@media (max-width:700px){
+  .q-top .my-ans-btn{margin-left:auto}
+  .my-ans-options{max-height:42vh;overflow:auto}
+  .my-ans-actions .btn{flex:1}
+  .my-ans-reset{margin-right:0}
+}
+
 </style>
 </head>
 <body>
@@ -1331,10 +1369,72 @@ function trunc(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n).t
 function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
 function sum(arr, f){ return arr.reduce((s, x) => s + (f ? f(x) : x), 0); }
 function ansStr(a){ return Array.isArray(a) ? a.join('、') : String(a == null ? '' : a); }
-function isCorrect(q, selected){
-  const sel = Array.isArray(selected) ? [...selected].sort() : [];
-  if (q.type === 'X') { const key = [...q.answer].sort(); return sel.length === key.length && sel.every((x, i) => x === key[i]); }
-  return sel.length === 1 && sel[0] === q.answer;
+function answerKeyList(a){
+  if (Array.isArray(a)) return [...new Set(a.filter(Boolean))].sort();
+  return [...new Set(String(a == null ? '' : a).split('').filter(Boolean))].sort();
+}
+function answersEqual(a, b){
+  const x = answerKeyList(a), y = answerKeyList(b);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+}
+function normalizeCustomAnswer(q, answer){
+  if (!q || q.type === 'CASE' || !q.options) return null;
+  const keys = Object.keys(q.options);
+  if (q.type === 'X') {
+    const arr = Array.isArray(answer) ? answer : [...String(answer == null ? '' : answer)];
+    const picked = [...new Set(arr.filter(k => keys.includes(k)))].sort();
+    return picked.length ? picked : null;
+  }
+  return typeof answer === 'string' && keys.includes(answer) ? answer : null;
+}
+function normalizeCustomAnswers(src){
+  const out = {};
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(id => {
+    const q = QMAP[id];
+    if (!q || q.type === 'CASE') return;
+    const e = src[id];
+    if (!e || typeof e !== 'object' || !Object.prototype.hasOwnProperty.call(e, 'answer')) return;
+    const at = Number(e.updatedAt || e.at || 0) || 0;
+    const ans = normalizeCustomAnswer(q, e.answer);
+    out[id] = { answer: ans === null ? null : ans, updatedAt: at };
+  });
+  return out;
+}
+function customAnswerOf(qid){
+  const q = QMAP[qid];
+  if (!q || q.type === 'CASE' || !store || !store.customAnswers) return null;
+  const e = store.customAnswers[qid];
+  if (!e || typeof e !== 'object') return null;
+  return normalizeCustomAnswer(q, e.answer);
+}
+function effectiveAnswerWith(q, customMap){
+  if (!q || q.type === 'CASE') return q ? q.answer : '';
+  const e = customMap && customMap[q.id];
+  const custom = e && typeof e === 'object' ? normalizeCustomAnswer(q, e.answer) : null;
+  return custom === null ? q.answer : custom;
+}
+function effectiveAnswer(q){ return effectiveAnswerWith(q, store && store.customAnswers); }
+function hasCustomAnswer(q){
+  if (!q || q.type === 'CASE') return false;
+  return customAnswerOf(q.id) !== null;
+}
+function isCorrectWithCustom(q, selected, customMap){
+  if (!q || q.type === 'CASE') return false;
+  const key = answerKeyList(effectiveAnswerWith(q, customMap));
+  const sel = answerKeyList(Array.isArray(selected) ? selected : []);
+  return sel.length === key.length && sel.every((x, i) => x === key[i]);
+}
+function isCorrect(q, selected){ return isCorrectWithCustom(q, selected, store && store.customAnswers); }
+function reconcilePracticeAnswers(st){
+  const s = st && st.activePractice;
+  if (!s || s.finished || !s.answers || typeof s.answers !== 'object') return;
+  Object.keys(s.answers).forEach(id => {
+    const q = QMAP[id], res = s.answers[id];
+    if (!q || q.type === 'CASE' || !res || typeof res !== 'object' || !Array.isArray(res.selected)) return;
+    const next = isCorrectWithCustom(q, res.selected, st.customAnswers);
+    if (res.correct !== next) res.correct = next;
+  });
 }
 function shuffle(arr){
   const a = [...arr];
@@ -1406,7 +1506,8 @@ const ICONS = {
   lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.8"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/>',
-  logout:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'
+  logout:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
 };
 function ic(name, cls){
   const body = ICONS[name] || ICONS.info;
@@ -1418,7 +1519,7 @@ function ic(name, cls){
    ============================================================ */
 const STORE_KEY = 'shanghan_quiz_v1';
 function blankStore(){
-  return { stats:{}, wrong:{}, daily:{}, exams:[], activePractice:null, activeExam:null, removed:{ practice:0, exam:0 } };
+  return { stats:{}, wrong:{}, daily:{}, exams:[], customAnswers:{}, activePractice:null, activeExam:null, removed:{ practice:0, exam:0 } };
 }
 function touchRemoved(kind){
   if (!store.removed || typeof store.removed !== 'object') store.removed = { practice:0, exam:0 };
@@ -1440,6 +1541,8 @@ function loadStore(){
     s.wrong = s.wrong && typeof s.wrong === 'object' ? s.wrong : {};
     s.daily = s.daily && typeof s.daily === 'object' ? s.daily : {};
     s.exams = Array.isArray(s.exams) ? s.exams : [];
+    s.customAnswers = normalizeCustomAnswers(s.customAnswers);
+    reconcilePracticeAnswers(s);
     return s;
   } catch (e) { return blankStore(); }
 }
@@ -1546,12 +1649,15 @@ function normalizeStore(data){
   let exams = Array.isArray(src.exams) ? src.exams.filter(e => e && e.id && Array.isArray(e.items)) : [];
   exams = exams.sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 10);
   const validSession = x => !!(x && Array.isArray(x.qids) && x.qids.length && x.qids.every(id => QMAP[id]));
-  return {
+  const out = {
     stats, wrong, daily, exams,
+    customAnswers: normalizeCustomAnswers(src.customAnswers),
     activePractice: validSession(src.activePractice) ? src.activePractice : null,
     activeExam: validSession(src.activeExam) ? src.activeExam : null,
     removed: normalizeRemoved(src.removed)
   };
+  reconcilePracticeAnswers(out);
+  return out;
 }
 function persistLocalOnly(s){
   store = s;
@@ -1605,6 +1711,26 @@ function mergeDaily(a, b){
     if (ty > tx) out[k] = cloneData(y);
     else if (tx > ty) out[k] = cloneData(x);
     else out[k] = cloneData((y.attempts || 0) > (x.attempts || 0) ? y : x);
+  });
+  return out;
+}
+function mergeCustomAnswers(a, b){
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  keys.forEach(id => {
+    if (!QMAP[id]) return;
+    const x = a && a[id], y = b && b[id];
+    if (!x && !y) return;
+    let pick;
+    if (!x) pick = y;
+    else if (!y) pick = x;
+    else {
+      const tx = Number(x.updatedAt) || 0, ty = Number(y.updatedAt) || 0;
+      if (ty > tx) pick = y;
+      else if (tx > ty) pick = x;
+      else pick = stableStringify(x) >= stableStringify(y) ? x : y;
+    }
+    if (pick && typeof pick === 'object' && Object.prototype.hasOwnProperty.call(pick, 'answer')) out[id] = cloneData(pick);
   });
   return out;
 }
@@ -1710,15 +1836,18 @@ function mergeStores(cloudData, localData){
   if (activePractice && removed.practice && sessionStamp(activePractice) <= removed.practice) activePractice = null;
   let activeExam = mergeSession(a.activeExam, b.activeExam);
   if (activeExam && removed.exam && sessionStamp(activeExam) <= removed.exam) activeExam = null;
-  return {
+  const out = {
     stats: mergeStats(a.stats, b.stats),
     wrong: mergeWrong(a.wrong, b.wrong),
     daily: mergeDaily(a.daily, b.daily),
     exams: mergeExams(a.exams, b.exams),
+    customAnswers: mergeCustomAnswers(a.customAnswers, b.customAnswers),
     activePractice,
     activeExam,
     removed
   };
+  reconcilePracticeAnswers(out);
+  return out;
 }
 function friendlyCloudError(e){
   const code = String(e && (e.code || '')).toLowerCase();
@@ -2306,6 +2435,7 @@ let ui = {
   route: null, routeName: 'home', aiOpen: false, aiDraft: '', aiQuick: null,
   sidebarOpen: false, modalOpen: false, modalKind: '', _confirm: null,
   setup: null, examSetup: null, pendingImport: null,
+  myAnswerQid: null, myAnswerDraft: null, myAnswerHadCustom: false,
   wrongFilter: { status: 'active', ch: 'all', type: 'all' }
 };
 function parseHash(){
@@ -3024,7 +3154,7 @@ function practiceQuestionInner(q, res, s){
       let cls = 'opt', mark = '';
       if (res) {
         cls += ' locked';
-        const isAns = q.type === 'X' ? q.answer.includes(k) : q.answer === k;
+        const isAns = answerKeyList(effectiveAnswer(q)).includes(k);
         const isSel = selected.includes(k);
         if (isAns) {
           cls += ' correct';
@@ -3055,10 +3185,12 @@ function practiceQuestionInner(q, res, s){
       else body += '<div class="self-assess"><div class="sa-q">对照参考答案，你答得怎么样？</div><div class="sa-actions"><button class="btn btn-ok btn-sm" onclick="selfAssessCase(true)">' + ic('check') + '答对了</button><button class="btn btn-bad btn-sm" onclick="selfAssessCase(false)">' + ic('x') + '没答对，加入错题</button></div></div>';
     }
   }
+  const customOn = q.type !== 'CASE' && hasCustomAnswer(q);
   return '<div class="q-top">' +
       '<span class="tbadge t-' + q.type + '">' + esc(meta.badge) + '</span>' +
       '<span class="q-index">第 ' + q.no + ' 题</span>' +
       '<span class="q-source">原书 P' + q.page + '</span>' +
+      (q.type !== 'CASE' ? '<button type="button" class="my-ans-btn' + (customOn ? ' on' : '') + '" onclick="openMyAnswerModal(\'' + q.id + '\')" title="对答案有异议？只修改自己账号里的本题答案">' + ic('edit') + (customOn ? '已改答案' : '改答案') + '</button>' : '') +
     '</div>' +
     '<div class="q-prompt' + (isCase ? ' pre-line' : '') + '">' + esc(q.prompt) + '</div>' +
     hint + body;
@@ -3082,8 +3214,9 @@ function canGoNext(q, res){
 function wrongReasonText(q, selected){
   if (!selected || !selected.length) return '未作答';
   if (q.type === 'X') {
-    const missing = q.answer.filter(x => !selected.includes(x));
-    const extra = selected.filter(x => !q.answer.includes(x));
+    const answer = answerKeyList(effectiveAnswer(q));
+    const missing = answer.filter(x => !selected.includes(x));
+    const extra = selected.filter(x => !answer.includes(x));
     const parts = [];
     if (missing.length) parts.push('漏选 ' + missing.join('、'));
     if (extra.length) parts.push('多选 ' + extra.join('、'));
@@ -3102,10 +3235,157 @@ function feedbackHTML(q, res, s){
   } else {
     sub = wrongReasonText(q, res.selected) + '。已加入错题本，之后可以在错题本里单独重练。';
   }
+  const customNote = q.type !== 'CASE' && hasCustomAnswer(q);
+  const editBtn = q.type !== 'CASE' ? '<div class="fb-tools"><button type="button" class="fb-ans-btn" onclick="openMyAnswerModal(\'' + q.id + '\')">' + ic('edit') + '答案有异议？改我的答案</button>' + (customNote ? '<span class="my-ans-chip">已按我的答案判分</span>' : '') + '</div>' : '';
   return '<div class="feedback ' + (ok ? 'ok' : 'bad') + '">' +
     '<div class="fb-icon">' + ic(ok ? 'check' : 'x') + '</div>' +
-    '<div class="fb-body"><div class="fb-title">' + (ok ? '回答正确' : '回答错误') + (q.type !== 'CASE' ? '<span class="fb-ans">正确答案：' + ansStr(q.answer) + '</span>' : '<span class="fb-ans">自评结果</span>') + '</div>' +
-    '<div class="fb-sub">' + esc(sub) + '</div></div></div>';
+    '<div class="fb-body"><div class="fb-title">' + (ok ? '回答正确' : '回答错误') + (q.type !== 'CASE' ? '<span class="fb-ans">' + (customNote ? '我的答案：' : '正确答案：') + ansStr(effectiveAnswer(q)) + '</span>' : '<span class="fb-ans">自评结果</span>') + '</div>' +
+    '<div class="fb-sub">' + esc(sub) + '</div>' + editBtn + '</div></div>';
+}
+/* ---------- 我的答案（仅当前账号生效） ---------- */
+function myAnswerModalNote(q){
+  const s = store.activePractice;
+  const finished = (ui.routeName === 'practice' && s && s.finished) || ui.routeName === 'exam-result';
+  if (finished) return '这份已完成记录的成绩不会重算；之后的练习和模拟考试会按你的答案判分。';
+  if (ui.routeName === 'exam-run') return '本场模拟考试交卷时会按你的答案判分。';
+  if (ui.routeName === 'practice' && s && s.answers && s.answers[q.id]) return '本题已经作答，保存后会按你的答案重新判分。';
+  return '保存后会用于之后的判题和解析。';
+}
+function myAnswerPickedText(){
+  const q = QMAP[ui.myAnswerQid]; if (!q) return '';
+  const arr = q.type === 'X' ? (Array.isArray(ui.myAnswerDraft) ? ui.myAnswerDraft : []) : (ui.myAnswerDraft ? [ui.myAnswerDraft] : []);
+  if (arr.length) return '已选：' + arr.join('、');
+  return q.type === 'X' ? '请勾选至少一项' : '请选择一个选项';
+}
+function openMyAnswerModal(qid){
+  const q = QMAP[qid];
+  if (!q || q.type === 'CASE') { toast('病例分析题是主观题，不支持修改答案选项', 'warn'); return; }
+  const custom = customAnswerOf(qid);
+  ui.myAnswerQid = qid;
+  ui.myAnswerHadCustom = custom !== null;
+  ui.myAnswerDraft = custom === null
+    ? (q.type === 'X' ? [] : '')
+    : (q.type === 'X' ? [...answerKeyList(custom)] : String(custom));
+  const meta = TYPE_META[q.type];
+  const draftArr = q.type === 'X' ? ui.myAnswerDraft : (ui.myAnswerDraft ? [ui.myAnswerDraft] : []);
+  const optsHtml = LETTERS.split('').filter(k => q.options[k] !== undefined).map(k => {
+    const on = draftArr.includes(k);
+    return '<button type="button" class="my-ans-opt' + (on ? ' on' : '') + '" data-myans="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickMyAnswer(\'' + k + '\')">' +
+      '<span class="letter">' + k + '</span><span class="my-ans-opt-text">' + esc(q.options[k]) + '</span><span class="my-ans-opt-mark">' + ic('check') + '</span></button>';
+  }).join('');
+  const saveDisabled = draftArr.length === 0;
+  openModal(
+    '<div class="modal-head"><div><div class="eyebrow">我的答案</div><h3>修改本题答案</h3><p>对题目答案有异议？可以设置你认为正确的选项。只改你自己账号里的判分，<b>不会影响其他同学和原题库</b>。</p></div>' +
+    '<button class="modal-close" onclick="closeModal()" aria-label="关闭">' + ic('close') + '</button></div>' +
+    '<div class="my-ans-q"><div class="my-ans-qmeta"><span class="tbadge t-' + q.type + '">' + esc(meta.badge) + '</span><span>第' + q.ch + '章 ' + esc(q._ch.title) + ' · 第 ' + q.no + ' 题</span></div><div class="my-ans-prompt">' + esc(q.prompt) + '</div></div>' +
+    '<div class="modal-tip">' + ic('info') + '<span>仅自己账号生效' + (auth ? '，保存后自动同步到你的其他设备' : '；当前未登录，登录账号后可同步到其他设备') + '。' + esc(myAnswerModalNote(q)) + '</span></div>' +
+    '<div class="my-ans-label"><span>' + (q.type === 'X' ? '多选题：可以勾选多个选项' : '单选题：请选择一个选项') + '</span><span id="myAnsPicked">' + esc(myAnswerPickedText()) + '</span></div>' +
+    '<div class="my-ans-options">' + optsHtml + '</div>' +
+    '<div class="modal-actions my-ans-actions">' +
+      (ui.myAnswerHadCustom ? '<button type="button" class="btn btn-soft my-ans-reset" onclick="resetMyAnswer()">' + ic('rotate') + '恢复题库默认</button>' : '') +
+      '<button type="button" class="btn btn-soft" onclick="closeModal()">取消</button>' +
+      '<button type="button" class="btn btn-primary" id="myAnsSaveBtn" onclick="saveMyAnswer()" ' + (saveDisabled ? 'disabled' : '') + '>保存为我的答案</button>' +
+    '</div>',
+    { kind: 'myAnswer' }
+  );
+}
+function syncMyAnswerModalUI(){
+  const q = QMAP[ui.myAnswerQid]; if (!q) return;
+  const arr = q.type === 'X' ? (Array.isArray(ui.myAnswerDraft) ? ui.myAnswerDraft : []) : (ui.myAnswerDraft ? [ui.myAnswerDraft] : []);
+  document.querySelectorAll('.my-ans-opt').forEach(btn => {
+    const k = btn.getAttribute('data-myans');
+    const on = arr.includes(k);
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const picked = document.getElementById('myAnsPicked'); if (picked) picked.textContent = myAnswerPickedText();
+  const saveBtn = document.getElementById('myAnsSaveBtn'); if (saveBtn) saveBtn.disabled = arr.length === 0;
+}
+function pickMyAnswer(k){
+  const q = QMAP[ui.myAnswerQid]; if (!q || !q.options || q.options[k] === undefined) return;
+  if (q.type === 'X') {
+    let arr = Array.isArray(ui.myAnswerDraft) ? [...ui.myAnswerDraft] : [];
+    if (arr.includes(k)) arr = arr.filter(x => x !== k); else arr.push(k);
+    ui.myAnswerDraft = arr.sort();
+  } else {
+    ui.myAnswerDraft = k;
+  }
+  syncMyAnswerModalUI();
+}
+function adjustAttemptAfterAnswerChange(qid, oldCorrect, newCorrect, selected, wrongMode){
+  if (oldCorrect === newCorrect) return;
+  const now = Date.now();
+  const delta = newCorrect ? 1 : -1;
+  const st = store.stats[qid];
+  if (st) {
+    st.correct = Math.max(0, (st.correct || 0) + delta);
+    st.wrong = Math.max(0, (st.wrong || 0) - delta);
+    st.lastCorrect = !!newCorrect;
+    st.lastAt = now;
+  }
+  const day = store.daily[dateKey()];
+  if (day) {
+    day.correct = clamp((day.correct || 0) + delta, 0, day.attempts || 0);
+    day.at = now;
+  }
+  if (newCorrect) {
+    const w = store.wrong[qid];
+    if (w && !w.mastered) {
+      w.wrongCount = Math.max(0, (w.wrongCount || 0) - 1);
+      w.correctStreak = (w.correctStreak || 0) + 1;
+      w.lastAt = now;
+      if (w.wrongCount <= 0) delete store.wrong[qid];
+      else store.wrong[qid] = w;
+    }
+  } else {
+    const w = store.wrong[qid] || { wrongCount: 0, correctStreak: 0, addedAt: now };
+    w.wrongCount = (w.wrongCount || 0) + 1;
+    w.correctStreak = 0; w.mastered = false; w.masteredAt = null; w.lastAt = now;
+    if (Array.isArray(selected) && selected.length) w.lastSelected = selected.join('');
+    store.wrong[qid] = w;
+  }
+}
+function applyMyAnswerCommit(q, newAnswer){
+  if (!store.customAnswers || typeof store.customAnswers !== 'object') store.customAnswers = {};
+  const now = Date.now();
+  const stored = newAnswer === null ? null : normalizeCustomAnswer(q, newAnswer);
+  if (stored === null) store.customAnswers[q.id] = { answer: null, updatedAt: now };
+  else store.customAnswers[q.id] = { answer: q.type === 'X' ? [...stored] : stored, updatedAt: now };
+  let regraded = null;
+  const s = store.activePractice;
+  if (s && !s.finished && Array.isArray(s.qids) && s.qids.includes(q.id) && q.type !== 'CASE') {
+    const res = s.answers && s.answers[q.id];
+    if (res && typeof res.correct === 'boolean' && Array.isArray(res.selected)) {
+      const oldCorrect = res.correct;
+      const newCorrect = isCorrect(q, res.selected);
+      if (newCorrect !== oldCorrect) {
+        res.correct = newCorrect;
+        adjustAttemptAfterAnswerChange(q.id, oldCorrect, newCorrect, res.selected, s.wrongMode);
+        regraded = newCorrect;
+      }
+    }
+  }
+  return regraded;
+}
+function saveMyAnswer(){
+  const q = QMAP[ui.myAnswerQid]; if (!q) return;
+  const picked = normalizeCustomAnswer(q, ui.myAnswerDraft);
+  if (!picked) { toast(q.type === 'X' ? '请至少勾选一个选项' : '请先选择一个选项', 'warn'); return; }
+  const wasFinished = (ui.routeName === 'practice' && store.activePractice && store.activePractice.finished) || ui.routeName === 'exam-result';
+  const regraded = applyMyAnswerCommit(q, picked);
+  ui.myAnswerQid = null; ui.myAnswerDraft = null; ui.myAnswerHadCustom = false;
+  closeModal(); save(); rerender();
+  if (regraded === true) toast('已保存，本题已按你的答案改判为正确', 'ok');
+  else if (regraded === false) toast('已保存，本题已按你的答案改判为错误', 'ok');
+  else if (wasFinished) toast('已保存为你的答案；之后的练习按你的答案判分，本次成绩不重算', 'ok');
+  else toast('已保存为你的答案，仅自己账号生效', 'ok');
+}
+function resetMyAnswer(){
+  const q = QMAP[ui.myAnswerQid]; if (!q) return;
+  const regraded = applyMyAnswerCommit(q, null);
+  ui.myAnswerQid = null; ui.myAnswerDraft = null; ui.myAnswerHadCustom = false;
+  closeModal(); save(); rerender();
+  toast(regraded === true ? '已恢复题库默认答案，本题已改判为正确' : regraded === false ? '已恢复题库默认答案，本题已改判为错误' : '已恢复题库默认答案', 'ok');
 }
 function selectSingle(letter){
   const s = store.activePractice, q = QMAP[s.qids[s.idx]];
@@ -3259,7 +3539,7 @@ function aiQuickPrompts(q){
     '证候分析怎么写更有条理、踩准得分点？请给我一个答题框架。',
     '这道题最容易混淆的方证怎么鉴别？请做一张简短对比。'
   ];
-  const a = ansStr(q.answer);
+  const a = ansStr(effectiveAnswer(q));
   if (q.type === 'X') return [
     '为什么正确答案是' + a + '？请逐项说明每个选项正确或错误的原因。',
     '做这类多选题时怎么避免漏选？给我一个针对本题的记忆方法。',
@@ -3300,7 +3580,7 @@ function buildAiPrompt(q, info, draft){
   } else {
     lines.push('【选项】');
     LETTERS.split('').forEach(k => lines.push(k + '．' + q.options[k]));
-    lines.push('【正确答案】' + ansStr(q.answer));
+    lines.push('【正确答案】' + ansStr(effectiveAnswer(q)) + (hasCustomAnswer(q) ? '（这是我自己改的答案；题库原答案：' + ansStr(q.answer) + '）' : ''));
     const my = info.selected && info.selected.length ? info.selected.join('、') : (info.selectedText || '未作答');
     lines.push('【我的作答】' + my + (info.status ? '（' + info.status + '）' : ''));
   }
@@ -3447,7 +3727,7 @@ function wrongHTML(){
     if (q.type === 'CASE') {
       answerLine = '<div class="wc-answer"><b>参考要点：</b>' + esc(wrongCaseBrief(q)) + '<span class="sep">·</span>点“重做”查看完整参考答案</div>';
     } else {
-      answerLine = '<div class="wc-answer"><span>正确答案 <b>' + ansStr(q.answer) + '</b></span>' + (w.lastSelected ? '<span class="sep">·</span><span>上次作答 <b>' + esc(w.lastSelected) + '</b></span>' : '') + '<span class="sep">·</span><span>累计错 ' + (w.wrongCount || 1) + ' 次</span></div>';
+      answerLine = '<div class="wc-answer"><span>正确答案 <b>' + ansStr(effectiveAnswer(q)) + '</b></span>' + (hasCustomAnswer(q) ? '<span class="my-ans-chip">我的答案</span>' : '') + (w.lastSelected ? '<span class="sep">·</span><span>上次作答 <b>' + esc(w.lastSelected) + '</b></span>' : '') + '<span class="sep">·</span><span>累计错 ' + (w.wrongCount || 1) + ' 次</span>' + (q.type !== 'CASE' ? '<button type="button" class="link-btn wc-ans-edit" onclick="openMyAnswerModal(\'' + q.id + '\')">' + ic('edit') + '改答案</button>' : '') + '</div>';
     }
     return '<article class="card wrong-card">' +
       '<div class="wc-top">' +
@@ -3772,7 +4052,9 @@ function examRunHTML(){
   '<div class="exam-layout">' +
     '<div class="practice-main">' +
       '<article class="q-card exam-card">' +
-        '<div class="q-top"><span class="tbadge t-' + q.type + '">' + esc(meta.badge) + '</span><span class="q-index">第 ' + (e.idx + 1) + ' / ' + total + ' 题 · 本题第 ' + q.no + ' 题</span><span class="q-source">原书 P' + q.page + '</span></div>' +
+        '<div class="q-top"><span class="tbadge t-' + q.type + '">' + esc(meta.badge) + '</span><span class="q-index">第 ' + (e.idx + 1) + ' / ' + total + ' 题 · 本题第 ' + q.no + ' 题</span><span class="q-source">原书 P' + q.page + '</span>' +
+          (q.type !== 'CASE' ? '<button type="button" class="my-ans-btn' + (hasCustomAnswer(q) ? ' on' : '') + '" onclick="openMyAnswerModal(\'' + q.id + '\')" title="对答案有异议？只修改自己账号里的本题答案">' + ic('edit') + (hasCustomAnswer(q) ? '已改答案' : '改答案') + '</button>' : '') +
+        '</div>' +
         '<div class="q-prompt' + (q.type === 'CASE' ? ' pre-line' : '') + '">' + esc(q.prompt) + '</div>' + body +
       '</article>' +
       '<div class="q-nav exam-q-nav">' +
@@ -3917,8 +4199,9 @@ function retryExamWrong(examId){
    ============================================================ */
 function reviewObjectiveCardHTML(q, selected, status, opts){
   opts = opts || {}; selected = Array.isArray(selected) ? selected : [];
+  const ans = effectiveAnswer(q);
   const optsHtml = LETTERS.split('').map(k => {
-    const isAns = q.type === 'X' ? q.answer.includes(k) : q.answer === k;
+    const isAns = answerKeyList(ans).includes(k);
     const isSel = selected.includes(k);
     let cls = 'review-opt', tag = '';
     if (isAns) { cls += ' correct'; tag = isSel ? '你的选择 · 正确' : '正确答案'; }
@@ -3926,12 +4209,14 @@ function reviewObjectiveCardHTML(q, selected, status, opts){
     return '<div class="' + cls + '"><span class="role">' + k + '</span><span style="flex:1;min-width:0">' + esc(q.options[k]) + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
   }).join('');
   const statusLabel = status === 'correct' ? '回答正确' : status === 'blank' ? '未作答' : '回答错误';
+  const customNote = hasCustomAnswer(q);
   const askBtn = opts.ask ? '<button class="btn btn-soft btn-xs ask-mini" onclick="askAiBySource(\'' + q.id + '\',\'' + (opts.source || 'practice') + '\'' + (opts.examId ? ',\'' + opts.examId + '\'' : '') + ')">' + ic('sparkles') + '问 AI 解析</button>' : '';
+  const editBtn = (opts.editable === false || q.type === 'CASE') ? '' : '<button type="button" class="link-btn review-ans-edit" onclick="openMyAnswerModal(\'' + q.id + '\')">' + ic('edit') + (customNote ? '改我的答案' : '答案有异议？') + '</button>';
   return '<article class="card review-card ' + status + '">' +
     '<div class="review-top"><span class="tbadge t-' + q.type + '">' + esc(TYPE_META[q.type].badge) + '</span><span class="small muted">第' + q.ch + '章 ' + esc(q._ch.title) + ' · 第 ' + q.no + ' 题</span><span class="review-status ' + status + '">' + ic(status === 'correct' ? 'checkCircle' : status === 'blank' ? 'info' : 'xCircle') + statusLabel + '</span></div>' +
     '<div class="review-prompt">' + esc(q.prompt) + '</div>' +
     '<div class="review-opts">' + optsHtml + '</div>' +
-    '<div class="review-answer-row"><span>正确答案 <b>' + ansStr(q.answer) + '</b></span><span>·</span><span>你的作答 <b>' + (selected.length ? selected.join('、') : '未作答') + '</b></span>' + askBtn + '</div>' +
+    '<div class="review-answer-row"><span>正确答案 <b>' + ansStr(ans) + '</b></span>' + (customNote ? '<span class="my-ans-chip">我的答案</span>' : '') + '<span>·</span><span>你的作答 <b>' + (selected.length ? selected.join('、') : '未作答') + '</b></span>' + editBtn + askBtn + '</div>' +
   '</article>';
 }
 function reviewCaseCardHTML(q, info, opts){
@@ -4552,6 +4837,7 @@ function importData(input){
         const base = blankStore();
         store = Object.assign(base, data);
         store.stats = data.stats || {}; store.wrong = data.wrong || {}; store.daily = data.daily || {}; store.exams = Array.isArray(data.exams) ? data.exams.filter(e => e && e.id && Array.isArray(e.items)) : [];
+        store.customAnswers = normalizeCustomAnswers(data.customAnswers);
         store.activePractice = null; store.activeExam = null;
         save(); overwriteCloudAfterLocalChange(); closeModal(); render(); toast('学习记录已恢复', 'ok');
       }, true);
