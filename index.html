@@ -1086,6 +1086,12 @@ label.btn{display:inline-flex}
 .home-notice-text{font-size:12.5px;line-height:1.65;color:#6e564c;margin:2px 0 0}
 .home-notice-wx{font-family:var(--serif);font-weight:700;font-size:14.5px;color:var(--cinnabar-deep);letter-spacing:.5px;white-space:nowrap}
 .home-notice-copy{flex:none}
+.home-notice-answer{border-color:#c6dbd0;background:linear-gradient(135deg,#f4faf7,#eaf4ee);box-shadow:0 4px 14px rgba(43,117,97,.07)}
+.home-notice-answer .home-notice-seal{background:linear-gradient(145deg,#2e7a65,#205b4b);color:#f3fbf6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 5px 12px rgba(32,91,75,.18)}
+.home-notice-answer .home-notice-title{color:#1f5d4c}
+.home-notice-answer .home-notice-title small{color:#5d907f}
+.home-notice-answer .home-notice-text{color:#375a4e}
+.home-notice-strong{font-weight:700;color:#205b4b}
 
 /* ===== Activation & trial ===== */
 .trial-banner{
@@ -2707,6 +2713,15 @@ function homeAnnouncementHTML(){
     '<button type="button" class="btn btn-soft btn-sm home-notice-copy" onclick="copyAnnouncementWechat()">' + ic('copy') + '复制微信号</button>' +
   '</section>';
 }
+function homeAnswerNoticeHTML(){
+  return '<section class="home-notice home-notice-answer" aria-label="答案修改功能公告">' +
+    '<div class="home-notice-seal" aria-hidden="true">告</div>' +
+    '<div class="home-notice-main">' +
+      '<div class="home-notice-title">公告<small>改答案功能</small></div>' +
+      '<p class="home-notice-text">由于不同版本练习册上的答案有出入，现在新加了修改答案的功能，大家可以在题目的右上角点击<span class="home-notice-strong">改答案</span>，就能自己修改答案，目前已知答案有出入的题目有<span class="home-notice-strong">太阳病A2型题的15、17题</span>。</p>' +
+    '</div>' +
+  '</section>';
+}
 function homeHTML(){
   const ov = overallStats();
   const wrong = activeWrongIds();
@@ -2752,6 +2767,7 @@ function homeHTML(){
 
   return '' +
   homeAnnouncementHTML() +
+  homeAnswerNoticeHTML() +
   (isActivated() ? '' : trialBannerHTML()) +
   '<section class="hero">' +
     '<div class="hero-copy">' +
