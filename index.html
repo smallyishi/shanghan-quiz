@@ -545,6 +545,18 @@ body.modal-open{overflow:hidden}
 .preset-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .preset-chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:#fffdf9;font-size:11.5px;color:#616961;transition:all .15s}
 .preset-chip:hover{border-color:#8eb0a2;color:var(--pine);background:#f1f7f4}
+.preset-chip-final{border-color:#d2b27a;background:#fbf2df;color:#805b22;font-weight:700}
+.preset-chip-final:hover{border-color:#c39a54;background:#f8ebd1;color:#6f4c19}
+.final-format-box{margin:0 0 12px;padding:11px 12px;border:1px solid #e6d9c2;border-radius:13px;background:#fffaf1}
+.final-format-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.final-format-head b{font-size:12.5px;color:var(--ink)}
+.final-format-head span{font-size:11px;color:#9a825b;white-space:nowrap}
+.final-format-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:11.5px;color:#5f665e}
+.final-format-grid span{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;line-height:1.55}
+.final-format-grid b{font-weight:600;color:var(--ink)}
+.final-format-grid em{font-style:normal;font-size:10px;color:#9a6f31;background:#f5e4c4;border-radius:99px;padding:1px 6px;white-space:nowrap}
+.final-format-tip{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #e8dcc8;font-size:11px;line-height:1.65;color:var(--muted)}
+.final-format-tip svg{width:13px;height:13px;flex:none;margin-top:2px;color:var(--gold)}
 .pick-grid{display:flex;flex-wrap:wrap;gap:8px}
 .pick-chip{
   display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e2d8c7;border-radius:11px;background:#fffdf8;
@@ -592,6 +604,8 @@ body.modal-open{overflow:hidden}
 .sb-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
 .sb-row .sb-dot{width:7px;height:7px;border-radius:50%;flex:none}
 .sb-row b{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
+.summary-final{margin:0 0 12px;padding:9px 10px;border:1px solid #ead9ba;border-radius:10px;background:#faf1df;font-size:11px;line-height:1.65;color:#7b633d}
+.summary-final b{color:#6b4c1f;font-weight:700}
 .summary-facts{display:flex;flex-direction:column;gap:7px;padding:11px 0;margin-bottom:13px;border-top:1px solid #eee6d8;border-bottom:1px solid #eee6d8;font-size:12px;color:var(--muted)}
 .summary-facts div{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .summary-facts b{color:var(--ink);font-weight:600}
@@ -3802,6 +3816,21 @@ function removeWrong(id){
    Exam setup
    ============================================================ */
 const EXAM_DEFAULTS = { A1: 20, A2: 10, B: 10, X: 10, CASE: 5 };
+const FINAL_EXAM_PLAN = {
+  counts: { A1: 55, A2: 10, B: 0, X: 5, CASE: 1 },
+  points: { A1: 1, A2: 1, B: 1, X: 2, CASE: 12 },
+  missing: [
+    { name: '名词解释', count: 2, each: 3 },
+    { name: '问答题', count: 1, each: 7 }
+  ]
+};
+function isFinalExamSetup(es){
+  if (!es) return false;
+  return TYPE_ORDER.every(t => {
+    const target = FINAL_EXAM_PLAN.counts[t] || 0;
+    return target > 0 ? (!!es.types[t] && Number(es.counts[t]) === target) : (!es.types[t] && !Number(es.counts[t]));
+  });
+}
 function ensureExamSetup(){
   const allowed = BANK.chapters.filter(c => canAccessChapter(c.id)).map(c => c.id);
   if (!ui.examSetup) {
@@ -3819,6 +3848,7 @@ function ensureExamSetup(){
     es.counts[t] = clamp(parseInt(es.counts[t], 10) || 0, 0, pools[t]);
     if (pools[t] <= 0) { es.types[t] = false; es.counts[t] = 0; }
   });
+  es.finalPreset = !!es.finalPreset && isFinalExamSetup(es);
 }
 function examPools(){
   const set = new Set(ui.examSetup ? ui.examSetup.chapters : []);
@@ -3836,17 +3866,22 @@ function examObjectiveTotal(){
 }
 function examSetupSummaryInner(){
   const es = ui.examSetup, pools = examPools();
+  const finalMode = !!es.finalPreset && isFinalExamSetup(es);
   const selected = TYPE_ORDER.filter(t => es.types[t] && es.counts[t] > 0).map(t => ({ t, n: clamp(es.counts[t], 0, pools[t]) }));
   const total = sum(selected, x => x.n), obj = sum(selected.filter(x => x.t !== 'CASE'), x => x.n), cases = total - obj;
+  const availableScore = sum(selected, x => x.n * (FINAL_EXAM_PLAN.points[x.t] || 0));
   const bar = selected.map(x => '<i style="width:' + (total ? (x.n / total * 100) : 0) + '%;background:' + TYPE_COLORS[x.t] + '" title="' + TYPE_META[x.t].short + ' ' + x.n + '"></i>').join('');
-  const rows = selected.length ? selected.map(x => '<div class="sb-row"><span class="sb-dot" style="background:' + TYPE_COLORS[x.t] + '"></span><span>' + esc(TYPE_META[x.t].short) + '</span><b>' + x.n + ' 题</b></div>').join('') : '<div class="small muted">还没有选择题型与题量。</div>';
+  const rows = selected.length ? selected.map(x => '<div class="sb-row"><span class="sb-dot" style="background:' + TYPE_COLORS[x.t] + '"></span><span>' + esc(TYPE_META[x.t].short) + '</span><b>' + x.n + ' 题' + (finalMode ? ' · ' + (x.n * (FINAL_EXAM_PLAN.points[x.t] || 0)) + ' 分' : '') + '</b></div>').join('') : '<div class="small muted">还没有选择题型与题量。</div>';
   const mins = Math.max(1, Math.ceil(total * 1.2));
+  const finalNote = finalMode ? '<div class="summary-final">期末卷还包含 <b>名词解释 2 题（6 分）</b>和 <b>问答题 1 题（7 分）</b>，当前题库暂未收录，无法自动组卷。</div>' : '';
   return '<div class="summary-total"><b>' + total + '</b><span>题</span></div>' +
     (selected.length ? '<div class="stack-bar">' + bar + '</div>' : '') +
     '<div class="summary-breakdown">' + rows + '</div>' +
+    finalNote +
     '<div class="summary-facts">' +
       '<div><span>客观选择题</span><b>' + obj + ' 题</b></div>' +
       '<div><span>病例分析（自评）</span><b>' + cases + ' 题</b></div>' +
+      (finalMode ? '<div><span>期末卷可用分值</span><b>' + availableScore + ' / 100 分</b></div>' : '') +
       '<div><span>建议用时</span><b>约 ' + mins + ' 分钟</b></div>' +
     '</div>' +
     '<button class="btn btn-primary btn-lg btn-block" id="startExamBtn" onclick="startExam()" ' + (total <= 0 ? 'disabled' : '') + '>' + ic('exam') + (total > 0 ? '开始模拟考试 · ' + total + ' 题' : '请先设置题目') + '</button>' +
@@ -3858,7 +3893,8 @@ function refreshExamSummary(){
 function examHistoryTitle(e){
   const parts = [];
   if (e.config && e.config.counts) TYPE_ORDER.forEach(t => { if (e.config.counts[t] > 0) parts.push(TYPE_META[t].short + ' ' + e.config.counts[t]); });
-  return parts.length ? parts.join(' · ') : e.total + ' 题模拟卷';
+  const prefix = e.config && e.config.finalPreset ? '期末卷 · ' : '';
+  return prefix + (parts.length ? parts.join(' · ') : e.total + ' 题模拟卷');
 }
 function examSetupHTML(){
   ensureExamSetup();
@@ -3892,6 +3928,18 @@ function examSetupHTML(){
       '<div class="history-score">' + (e.score === null ? '—' : e.score) + '</div>' +
       '<div class="history-main"><div class="history-title">' + esc(examHistoryTitle(e)) + '</div><div class="history-meta">' + fmtDate(e.date) + ' · 客观题 ' + e.correctCount + '/' + e.objectiveCount + ' · ' + fmtDuration(e.timeSec) + '</div></div>' +
       '<div class="hc-chevron">' + ic('chevronRight') + '</div></div>').join('') + '</div></section>' : '';
+  const finalFormatBox = '<div class="final-format-box">' +
+    '<div class="final-format-head"><b>期末考试题型</b><span>满分 100 分</span></div>' +
+    '<div class="final-format-grid">' +
+      '<span><b>A1 单选题</b> 55 题 × 1 分</span>' +
+      '<span><b>A2 单选题</b> 10 题 × 1 分</span>' +
+      '<span><b>X 型题</b> 5 题 × 2 分</span>' +
+      '<span><b>名词解释</b> 2 题 × 3 分 <em>题库未收录</em></span>' +
+      '<span><b>问答题</b> 1 题 × 7 分 <em>题库未收录</em></span>' +
+      '<span><b>病案分析题</b> 1 题 × 12 分</span>' +
+    '</div>' +
+    '<div class="final-format-tip">' + ic('info') + '<span>点“期末卷 100 分”可一键带入题库现有题型（共 71 题、87 分）；名词解释和问答题题库暂未收录，不会计入组卷。</span></div>' +
+  '</div>';
   return '' +
     '<div class="page-head"><div><div class="eyebrow">模拟考试</div><h2>自己组一套模拟卷</h2><p>先圈定考试范围，再逐题型勾选并填写题量。系统按题型分别随机抽题；交卷前不显示答案，交卷后统一批改、逐题复盘。</p></div>' +
       '<div class="page-head-actions"><button class="btn btn-soft btn-lg" onclick="go(\'chapters\')">' + ic('book') + '去章节刷题</button></div></div>' +
@@ -3907,7 +3955,8 @@ function examSetupHTML(){
           '<div class="pick-grid">' + chapterChips + '</div>' +
         '</section>' +
         '<section class="card form-card">' +
-          '<div class="form-head"><h3><span class="step-no">2</span>题型与题量</h3><div class="preset-row"><span class="form-sub">快捷组卷</span><button class="preset-chip" onclick="applyExamPreset(30)">30 题基础卷</button><button class="preset-chip" onclick="applyExamPreset(50)">50 题标准卷</button><button class="preset-chip" onclick="applyExamPreset(100)">100 题强化卷</button><button class="preset-chip" onclick="clearExamCounts()">清空</button></div></div>' +
+          '<div class="form-head"><h3><span class="step-no">2</span>题型与题量</h3><div class="preset-row"><span class="form-sub">快捷组卷</span><button class="preset-chip" onclick="applyExamPreset(30)">30 题基础卷</button><button class="preset-chip" onclick="applyExamPreset(50)">50 题标准卷</button><button class="preset-chip" onclick="applyExamPreset(100)">100 题强化卷</button><button class="preset-chip preset-chip-final" onclick="applyFinalExamPreset()">期末卷 100 分</button><button class="preset-chip" onclick="clearExamCounts()">清空</button></div></div>' +
+          finalFormatBox +
           '<div class="exam-type-list">' + typeRows + '</div>' +
         '</section>' +
       '</div>' +
@@ -3923,16 +3972,18 @@ function toggleExamChapter(id){
   } else es.chapters = [...es.chapters, id];
   // keep canonical order
   es.chapters = BANK.chapters.map(c => c.id).filter(x => es.chapters.includes(x));
+  es.finalPreset = false;
   ensureExamSetup(); render();
 }
 function selectAllExamChapters(){
   if (!isActivated()) { openActivationModal(); return; }
-  ui.examSetup.chapters = BANK.chapters.map(c => c.id); ensureExamSetup(); render();
+  ui.examSetup.chapters = BANK.chapters.map(c => c.id); ui.examSetup.finalPreset = false; ensureExamSetup(); render();
 }
 function toggleExamType(t, checked){
   const es = ui.examSetup, pools = examPools(), pool = pools[t] || 0;
   if (!pool) { toast('当前考试范围里没有该题型', 'warn'); return; }
   es.types[t] = !!checked;
+  es.finalPreset = false;
   if (checked) {
     if (!es.counts[t] || es.counts[t] <= 0) es.counts[t] = Math.min(EXAM_DEFAULTS[t] || 5, pool);
     es.counts[t] = clamp(es.counts[t], 1, pool);
@@ -3943,6 +3994,7 @@ function setExamCount(t, val){
   const es = ui.examSetup, max = examPools()[t] || 0;
   let n = parseInt(String(val).replace(/[^\d]/g, ''), 10); if (isNaN(n) || n < 0) n = 0; if (n > max) n = max;
   es.counts[t] = n;
+  es.finalPreset = false;
   const inp = document.getElementById('exCount-' + t);
   if (inp && Number(inp.value) !== n) inp.value = n;
   refreshExamSummary();
@@ -3950,12 +4002,13 @@ function setExamCount(t, val){
 function normalizeExamCount(t, inp){
   const max = examPools()[t] || 0;
   let n = parseInt(inp.value, 10); if (isNaN(n) || n < 0) n = 0; if (n > max) n = max;
-  ui.examSetup.counts[t] = n; inp.value = n; refreshExamSummary();
+  ui.examSetup.counts[t] = n; ui.examSetup.finalPreset = false; inp.value = n; refreshExamSummary();
 }
 function bumpExamCount(t, delta){
   const es = ui.examSetup; if (!es.types[t]) return;
   const max = examPools()[t] || 0;
   es.counts[t] = clamp((parseInt(es.counts[t], 10) || 0) + delta, 0, max);
+  es.finalPreset = false;
   const inp = document.getElementById('exCount-' + t); if (inp) { inp.value = es.counts[t]; inp.disabled = false; }
   refreshExamSummary();
 }
@@ -3964,12 +4017,32 @@ function applyExamPreset(total){
   const alloc = allocateSeats(pools, pools, total);
   let got = 0;
   TYPE_ORDER.forEach(t => { es.types[t] = (alloc[t] || 0) > 0; es.counts[t] = alloc[t] || 0; got += alloc[t] || 0; });
+  es.finalPreset = false;
   render();
   toast(got > 0 ? '已按题库比例生成 ' + got + ' 题，可继续手动调整' : '当前范围没有题目', got > 0 ? 'ok' : 'warn');
+}
+function applyFinalExamPreset(){
+  if (!isActivated()) {
+    toast('期末卷包含第 2–7 章题目，激活后可使用', 'warn');
+    openActivationModal();
+    return;
+  }
+  const es = ui.examSetup;
+  es.chapters = BANK.chapters.map(c => c.id);
+  TYPE_ORDER.forEach(t => {
+    const n = FINAL_EXAM_PLAN.counts[t] || 0;
+    es.types[t] = n > 0;
+    es.counts[t] = n;
+  });
+  es.finalPreset = true;
+  ensureExamSetup();
+  render();
+  toast(es.finalPreset ? '已按期末题型设置：A1 55、A2 10、X 5、病案分析 1（共 71 题）' : '当前范围题量不足，无法生成完整期末卷', es.finalPreset ? 'ok' : 'warn');
 }
 function clearExamCounts(){
   const es = ui.examSetup;
   TYPE_ORDER.forEach(t => { es.counts[t] = 0; es.types[t] = false; });
+  es.finalPreset = false;
   render();
 }
 function startExam(){
@@ -3988,7 +4061,7 @@ function startExam(){
   const build = () => {
     store.activeExam = {
       id: 'ex_' + Date.now(), qids: picked.map(q => q.id), idx: 0, answers: {}, flags: {},
-      startedAt: Date.now(), config: { chapters: [...es.chapters], types: Object.assign({}, es.types), counts: Object.assign({}, es.counts) }
+      startedAt: Date.now(), config: { chapters: [...es.chapters], types: Object.assign({}, es.types), counts: Object.assign({}, es.counts), finalPreset: !!es.finalPreset }
     };
     save(); closeModal(); ui.aiOpen = false;
     go('exam-run');
