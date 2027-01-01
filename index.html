@@ -498,11 +498,9 @@ body.modal-open{overflow:hidden}
   font-size:11px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;
 }
 .ai-credit{font-size:10.5px;line-height:1.55;color:#9c9588;text-align:center;margin-top:0}
-.ai-fab{
-  display:none;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;height:44px;padding:0 15px;border-radius:99px;
-  align-items:center;gap:6px;background:var(--pine);color:#fffdf5;font-size:13px;font-weight:700;box-shadow:0 10px 26px rgba(20,50,42,.28);
-}
-.ai-fab svg{width:17px;height:17px}
+.ai-inline{display:none}
+.ai-inline svg{width:16px;height:16px}
+.ai-inline.active{background:var(--pine);border-color:var(--pine);color:#fffdf6}
 
 /* ===== Wrong book ===== */
 .wrong-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
@@ -918,8 +916,7 @@ label.btn{display:inline-flex}
   .ai-backdrop{display:block;position:fixed;inset:0;z-index:90;background:rgba(12,28,23,.46);opacity:0;pointer-events:none;transition:opacity .2s}
   body.ai-open .ai-backdrop{opacity:1;pointer-events:auto}
   body.ai-open{overflow:hidden}
-  .ai-fab{display:inline-flex}
-  .ai-fab.hidden{display:none}
+  .ai-inline{display:inline-flex}
 }
 @media (max-width:1150px){
   .only-mobile{display:inline-flex!important}
@@ -984,6 +981,9 @@ label.btn{display:inline-flex}
   .kbd-hint{display:none}
   .q-nav-btns{width:100%;justify-content:space-between}
   .q-nav-btns .btn{flex:1}
+  .practice-q-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .practice-q-nav .q-nav-btns{display:contents}
+  .practice-q-nav .btn{width:100%;min-width:0;padding:0 8px}
   .session-head{gap:7px}
   .session-back{order:1}
   .session-stats{order:2;margin-left:auto}
@@ -1019,7 +1019,6 @@ label.btn{display:inline-flex}
   .setup-types{grid-template-columns:minmax(0,1fr)}
   .setup-row{grid-template-columns:minmax(0,1fr);gap:11px}
   .data-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ai-fab{bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 @media (max-width:430px){
   .topbar{padding:9px 13px}
@@ -3143,15 +3142,17 @@ function practiceHTML(){
   '<div class="practice-layout">' +
     '<div class="practice-main">' +
       '<article class="q-card" id="qCard">' + practiceQuestionInner(q, res, s) + '</article>' +
-      '<div class="q-nav">' +
+      '<div class="q-nav practice-q-nav">' +
         '<button class="btn btn-soft btn-sm" onclick="prevPractice()" ' + (s.idx === 0 ? 'disabled' : '') + '>' + ic('arrowLeft') + '上一题</button>' +
         '<div class="kbd-hint"><span class="kbd">A</span>–<span class="kbd">E</span> 选择 <span style="margin:0 4px">·</span> <span class="kbd">Enter</span> ' + (q.type === 'CASE' ? '对照 / 下一题' : '提交 / 下一题') + '</div>' +
-        '<button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextPractice()" ' + (canGoNext(q, res) ? '' : 'disabled') + '>' + (s.idx === s.qids.length - 1 ? '完成练习' : '下一题') + ic('arrowRight') + '</button>' +
+        '<div class="q-nav-btns">' +
+          '<button class="btn btn-soft btn-sm ai-inline js-ai-toggle' + (ui.aiOpen ? ' active' : '') + '" id="practiceAiBtn" onclick="toggleAi()" aria-label="打开或收起 AI 解析小窗">' + ic('sparkles') + '<span>AI 解析</span></button>' +
+          '<button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextPractice()" ' + (canGoNext(q, res) ? '' : 'disabled') + '>' + (s.idx === s.qids.length - 1 ? '完成练习' : '下一题') + ic('arrowRight') + '</button>' +
+        '</div>' +
       '</div>' +
     '</div>' +
     aiDockHTML(q, res) +
   '</div>' +
-  '<button class="ai-fab' + (ui.aiOpen ? ' hidden' : '') + '" id="aiFab" onclick="openAi()">' + ic('sparkles') + 'AI 解析</button>' +
   '<div class="ai-backdrop" onclick="closeAi()"></div>';
 }
 function practiceQuestionInner(q, res, s){
@@ -3530,7 +3531,6 @@ function setAiOpen(open){
   const on = ui.routeName === 'practice' && ui.aiOpen;
   document.body.classList.toggle('ai-open', on);
   document.querySelectorAll('.js-ai-toggle').forEach(el => el.classList.toggle('active', ui.aiOpen));
-  const fab = document.getElementById('aiFab'); if (fab) fab.classList.toggle('hidden', ui.aiOpen);
 }
 function toggleAi(){ setAiOpen(!ui.aiOpen); }
 function openAi(){ setAiOpen(true); }
