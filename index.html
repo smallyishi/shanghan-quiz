@@ -449,6 +449,10 @@ body.modal-open{overflow:hidden}
 .kbd-hint{display:flex;align-items:center;gap:5px;font-size:11px;color:#9d978a;flex-wrap:wrap;justify-content:center}
 .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:5px;border:1px solid #ddd3c2;background:#faf5eb;color:#7a7466;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1}
 .q-nav-btns{display:flex;gap:8px;align-items:center;flex:none}
+.nav-mode-row{display:none}
+.nav-mode-switch{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:#ece3d3}
+.nav-mode-switch button{height:26px;padding:0 10px;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1}
+.nav-mode-switch button.on{background:#fffdf8;color:var(--pine);box-shadow:0 2px 7px rgba(40,45,35,.1)}
 
 /* ===== AI dock ===== */
 .ai-backdrop{display:none}
@@ -879,6 +883,19 @@ label.btn{display:inline-flex}
   body.ai-open .ai-backdrop{opacity:1;pointer-events:auto}
   body.ai-open{overflow:hidden}
   .ai-inline{display:inline-flex}
+  .nav-mode-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px;min-height:30px}
+  .progress-line + .nav-mode-row{margin-top:-8px}
+  .exam-top + .nav-mode-row{margin-top:-2px}
+  .nav-mode-label{font-size:11px;font-weight:700;letter-spacing:.5px;color:#817667;flex:none}
+  .nav-mode-hint{font-size:11px;color:var(--muted);line-height:1.5;min-width:0}
+  html.nav-swipe #qCard,html.nav-swipe .exam-card{touch-action:pan-y}
+  html.nav-swipe .kbd-hint,html.nav-swipe .nav-prev-btn,html.nav-swipe .nav-next-btn{display:none!important}
+  html.nav-swipe .practice-q-nav{display:flex;justify-content:center}
+  html.nav-swipe .practice-q-nav .q-nav-btns{display:flex;width:100%;justify-content:center}
+  html.nav-swipe .practice-q-nav .ai-inline{flex:1}
+  html.nav-swipe .exam-q-nav{justify-content:center}
+  html.nav-swipe .exam-q-nav .q-nav-btns{display:flex;width:100%;justify-content:center}
+  html.nav-swipe .exam-q-nav .q-nav-btns .btn{flex:1}
 }
 @media (max-width:1150px){
   .only-mobile{display:inline-flex!important}
@@ -2397,6 +2414,29 @@ let ui = {
   myAnswerQid: null, myAnswerDraft: null, myAnswerHadCustom: false,
   wrongFilter: { status: 'active', ch: 'all', type: 'all' }
 };
+const NAV_MODE_KEY = 'shanghan_quiz_nav_mode_v1';
+let navMode = (() => {
+  try { return localStorage.getItem(NAV_MODE_KEY) === 'swipe' ? 'swipe' : 'button'; } catch (e) { return 'button'; }
+})();
+function setNavMode(mode){
+  mode = mode === 'swipe' ? 'swipe' : 'button';
+  if (navMode === mode) return;
+  navMode = mode;
+  try { localStorage.setItem(NAV_MODE_KEY, navMode); } catch (e) {}
+  rerender();
+  toast(mode === 'swipe' ? '已切换为滑屏翻题：左滑下一题，右滑上一题' : '已切换为按钮翻题', 'ok');
+}
+function navModeHTML(){
+  const swipe = navMode === 'swipe';
+  return '<div class="nav-mode-row">' +
+    '<span class="nav-mode-label">翻题方式</span>' +
+    '<div class="nav-mode-switch" role="group" aria-label="翻题方式">' +
+      '<button type="button" class="' + (!swipe ? 'on' : '') + '" onclick="setNavMode(\'button\')" aria-pressed="' + (!swipe ? 'true' : 'false') + '">点按钮</button>' +
+      '<button type="button" class="' + (swipe ? 'on' : '') + '" onclick="setNavMode(\'swipe\')" aria-pressed="' + (swipe ? 'true' : 'false') + '">滑屏</button>' +
+    '</div>' +
+    '<span class="nav-mode-hint">' + (swipe ? '左滑下一题 · 右滑上一题' : '点击下方按钮切题') + '</span>' +
+  '</div>';
+}
 function parseHash(){
   const raw = location.hash.replace(/^#\/?/, '');
   const parts = raw.split('/').filter(Boolean);
@@ -2610,6 +2650,7 @@ function render(){
   }
   ui.route = route; ui.routeName = route.name;
   document.body.classList.toggle('ai-open', route.name === 'practice' && ui.aiOpen);
+  document.documentElement.classList.toggle('nav-swipe', navMode === 'swipe');
   renderSidebar(route);
   renderTopbar(route);
   const view = document.getElementById('view');
@@ -3098,15 +3139,16 @@ function practiceHTML(){
     '</div>' +
   '</div>' +
   '<div class="progress-line"><i style="width:' + progress + '%"></i></div>' +
+  navModeHTML() +
   '<div class="practice-layout">' +
     '<div class="practice-main">' +
       '<article class="q-card" id="qCard">' + practiceQuestionInner(q, res, s) + '</article>' +
       '<div class="q-nav practice-q-nav">' +
-        '<button class="btn btn-soft btn-sm" onclick="prevPractice()" ' + (s.idx === 0 ? 'disabled' : '') + '>' + ic('arrowLeft') + '上一题</button>' +
+        '<button class="btn btn-soft btn-sm nav-prev-btn" onclick="prevPractice()" ' + (s.idx === 0 ? 'disabled' : '') + '>' + ic('arrowLeft') + '上一题</button>' +
         '<div class="kbd-hint"><span class="kbd">A</span>–<span class="kbd">E</span> 选择 <span style="margin:0 4px">·</span> <span class="kbd">Enter</span> ' + (q.type === 'CASE' ? '对照 / 下一题' : '提交 / 下一题') + '</div>' +
         '<div class="q-nav-btns">' +
           '<button class="btn btn-soft btn-sm ai-inline js-ai-toggle' + (ui.aiOpen ? ' active' : '') + '" id="practiceAiBtn" onclick="toggleAi()" aria-label="打开或收起 AI 解析小窗">' + ic('sparkles') + '<span>AI 解析</span></button>' +
-          '<button class="btn btn-primary btn-sm" id="nextBtn" onclick="nextPractice()" ' + (canGoNext(q, res) ? '' : 'disabled') + '>' + (s.idx === s.qids.length - 1 ? '完成练习' : '下一题') + ic('arrowRight') + '</button>' +
+          '<button class="btn btn-primary btn-sm nav-next-btn" id="nextBtn" onclick="nextPractice()" ' + (canGoNext(q, res) ? '' : 'disabled') + '>' + (s.idx === s.qids.length - 1 ? '完成练习' : '下一题') + ic('arrowRight') + '</button>' +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -4024,6 +4066,7 @@ function examRunHTML(){
       '<button class="btn btn-danger" onclick="requestSubmitExam(false)">交卷</button>' +
     '</div>' +
   '</div>' +
+  navModeHTML() +
   '<div class="exam-layout">' +
     '<div class="practice-main">' +
       '<article class="q-card exam-card">' +
@@ -4033,10 +4076,10 @@ function examRunHTML(){
         '<div class="q-prompt' + (q.type === 'CASE' ? ' pre-line' : '') + '">' + esc(q.prompt) + '</div>' + body +
       '</article>' +
       '<div class="q-nav exam-q-nav">' +
-        '<button class="btn btn-soft btn-sm" onclick="examPrev()" ' + (e.idx === 0 ? 'disabled' : '') + '>' + ic('arrowLeft') + '上一题</button>' +
+        '<button class="btn btn-soft btn-sm nav-prev-btn" onclick="examPrev()" ' + (e.idx === 0 ? 'disabled' : '') + '>' + ic('arrowLeft') + '上一题</button>' +
         '<div class="q-nav-btns">' +
           '<button class="btn btn-soft btn-sm flag-btn' + (flagged ? ' on' : '') + '" onclick="examToggleFlag()">' + ic('flag') + (flagged ? '已标记' : '标记待查') + '</button>' +
-          (e.idx < total - 1 ? '<button class="btn btn-primary btn-sm" onclick="examNext()">下一题' + ic('arrowRight') + '</button>' : '<button class="btn btn-danger btn-sm" onclick="requestSubmitExam(false)">' + ic('check') + '交卷</button>') +
+          (e.idx < total - 1 ? '<button class="btn btn-primary btn-sm nav-next-btn" onclick="examNext()">下一题' + ic('arrowRight') + '</button>' : '<button class="btn btn-danger btn-sm nav-next-btn" onclick="requestSubmitExam(false)">' + ic('check') + '交卷</button>') +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -4828,6 +4871,69 @@ function confirmClearData(){
     closeModal(); render(); toast(auth ? '全部学习记录已清空，正在同步到云端' : '全部学习记录已清空');
   }, true);
 }
+
+/* ============================================================
+   Mobile swipe navigation
+   ============================================================ */
+let swipeState = null;
+function swipeHostFromTarget(t){
+  if (!(t instanceof Element)) return null;
+  if (navMode !== 'swipe' || window.innerWidth >= 1280) return null;
+  if (ui.modalOpen || document.body.classList.contains('ai-open') || document.body.classList.contains('sidebar-open')) return null;
+  if (t.closest('input, textarea, select, [contenteditable="true"], .btn, .my-ans-btn, a, summary')) return null;
+  return t.closest('#qCard, .exam-card');
+}
+function swipeGo(dir){
+  if (ui.routeName === 'practice') {
+    if (dir > 0) { nextPractice(); return; }
+    const s = store.activePractice;
+    if (!s || s.idx <= 0) { toast('已经是第一题'); return; }
+    prevPractice();
+    return;
+  }
+  if (ui.routeName === 'exam-run') {
+    const e = store.activeExam; if (!e) return;
+    if (dir > 0) {
+      if (e.idx >= e.qids.length - 1) { toast('已经是最后一题，请点上方“交卷”'); return; }
+      examNext();
+    } else {
+      if (e.idx <= 0) { toast('已经是第一题'); return; }
+      examPrev();
+    }
+  }
+}
+document.addEventListener('touchstart', e => {
+  swipeState = null;
+  if (e.touches.length !== 1) return;
+  const host = swipeHostFromTarget(e.target);
+  if (!host) return;
+  const p = e.touches[0];
+  swipeState = { id: p.identifier, x: p.clientX, y: p.clientY, time: Date.now(), host, axis: '' };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  const st = swipeState; if (!st) return;
+  if (e.touches.length !== 1) { swipeState = null; return; }
+  const p = e.touches[0];
+  const dx = p.clientX - st.x, dy = p.clientY - st.y;
+  if (!st.axis) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    st.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  }
+  if (st.axis === 'y') swipeState = null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const st = swipeState; swipeState = null;
+  if (!st) return;
+  const p = Array.from(e.changedTouches).find(x => x.identifier === st.id) || e.changedTouches[0];
+  if (!p) return;
+  const dx = p.clientX - st.x, dy = p.clientY - st.y;
+  if (Date.now() - st.time > 1200) return;
+  if (Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+  if (!st.host.isConnected) return;
+  if (e.cancelable) e.preventDefault();
+  swipeGo(dx < 0 ? 1 : -1);
+}, { passive: false });
+document.addEventListener('touchcancel', () => { swipeState = null; }, { passive: true });
 
 /* ============================================================
    Global keyboard
